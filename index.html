@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>shr.fs.kg · 小链接 · 大世界 — 短链接服务门户</title>
+    <meta
+      name="description"
+      content="shr.fs.kg 是短链接服务的门户站点：小链接 · 大世界。这里提供品牌介绍、使用说明与 lukc.us.ci、lukc.cc.cd 两个短链接服务的入口导航。"
+    />
+    <meta name="keywords" content="shr.fs.kg, 短链接, 短网址, 服务门户, lukc.us.ci, lukc.cc.cd" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#e5392e" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://shr.fs.kg/" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="shr.fs.kg" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="shr.fs.kg · 小链接 · 大世界" />
+    <meta
+      property="og:description"
+      content="短链接服务门户：品牌介绍、使用说明，以及 lukc.us.ci 与 lukc.cc.cd 的服务入口导航。"
+    />
+    <meta property="og:url" content="https://shr.fs.kg/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="shr.fs.kg · 小链接 · 大世界" />
+    <meta
+      name="twitter:description"
+      content="短链接服务门户：品牌介绍、使用说明，以及 lukc.us.ci 与 lukc.cc.cd 的服务入口导航。"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "shr.fs.kg",
+        "alternateName": "小链接 · 大世界",
+        "url": "https://shr.fs.kg/",
+        "description": "短链接服务门户，提供品牌介绍、使用说明与现有短链接服务的入口导航。",
+        "inLanguage": "zh-CN"
+      }
+    </script>
+
+    <script>
+      // 在首屏渲染前确定主题，避免深浅色闪烁
+      (function () {
+        try {
+          var stored = localStorage.getItem('shr-theme')
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          document.documentElement.setAttribute('data-theme', theme)
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light')
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
