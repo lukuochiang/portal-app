@@ -12,6 +12,7 @@
 | 状态胶囊 | 绿点 + `AVAILABLE FOR NEW OPPORTUNITIES` |
 | 主标题 | 当前处于 GAP 状态。 |
 | 副标题 | 暂时没有工作，但系统运行正常。 |
+| 右上装饰 | 敲木鱼的 SVG 动画：木槌抬起 → 敲下 → 木鱼压扁回弹 → `功德 +1` 浮起淡出 |
 | 计时器 | `UNEMPLOYMENT TRACKER` → 大号 `661 DAYS` → 年 / 月 / 天 / 时 / 分 / 秒 / 毫秒 七位实时条 → `自 2025.01.07 起` |
 | 状态卡 | 工作状态 / 待业中；系统状态 / 运行正常 |
 | 页脚 | `NO JOB. NO PANIC. JUST KEEP GOING.` |
@@ -50,6 +51,18 @@ python3 -m http.server 8000
 
 起始时刻按本地时区的 00:00:00 计算，起始当天记为第 0 天（`---` 只在 `GAP_SINCE` 为空时出现）。
 七位数字用 `font-variant-numeric: tabular-nums`，跳动时宽度不会抖。
+
+## 敲木鱼
+
+标题右侧是一个内联 SVG 的木鱼，纯 CSS 动画循环，没有图片、没有 JS：
+
+- `.mallet` 绕手柄末端（`transform-origin: 190px 30px`）在 `30° → 0°` 之间摆动，构成「抬起—敲下—回弹」
+- `.fish` 在被敲中的瞬间 `scaleY(.95)` 再回弹到 `1.012`，做出受压的弹性
+- `.merit` 的 `功德 +1` 在敲中时淡入、上浮 14px 后淡出
+- 三段动画共用 1.3s 周期，靠关键帧百分比对齐撞击时刻（36%）
+- `prefers-reduced-motion: reduce` 下全部停止，只留木槌搭在木鱼上的静态画面
+
+配色走 `--wood` / `--wood-2` / `--wood-3` / `--wood-hi` / `--cushion` 五个变量，深浅色各有一套。
 
 ## 设计与实现
 

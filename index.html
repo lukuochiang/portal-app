@@ -33,6 +33,13 @@
       --ok-bg:    #e9f7ef;
       --ok-dot:   #2fa96b;
 
+      /* ---- 木鱼 ---- */
+      --wood:     #dcbf99;
+      --wood-2:   #c8a878;
+      --wood-3:   #96693c;
+      --wood-hi:  #efdcc0;
+      --cushion:  #dfe9dd;
+
       --shadow:   0 1px 2px rgba(15, 15, 14, .04),
                   0 18px 40px -24px rgba(15, 15, 14, .18);
 
@@ -60,6 +67,12 @@
       --ok-bg:  rgba(47, 169, 107, .14);
       --ok-dot: #46c98c;
 
+      --wood:     #c9a877;
+      --wood-2:   #ab8a5c;
+      --wood-3:   #7a5730;
+      --wood-hi:  #dcc39e;
+      --cushion:  #26311f;
+
       --shadow: 0 1px 2px rgba(0, 0, 0, .5),
                 0 20px 44px -26px rgba(0, 0, 0, .9);
     }
@@ -76,6 +89,12 @@
         --ok:     #57d99b;
         --ok-bg:  rgba(47, 169, 107, .14);
         --ok-dot: #46c98c;
+
+        --wood:     #c9a877;
+        --wood-2:   #ab8a5c;
+        --wood-3:   #7a5730;
+        --wood-hi:  #dcc39e;
+        --cushion:  #26311f;
 
         --shadow: 0 1px 2px rgba(0, 0, 0, .5),
                   0 20px 44px -26px rgba(0, 0, 0, .9);
@@ -196,6 +215,69 @@
       font-size: clamp(1rem, 2.1vw, 1.18rem);
       color: var(--ink-2);
       letter-spacing: -.005em;
+    }
+
+    /* ---- 文案 + 敲木鱼 两栏 ---- */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: clamp(.9rem, 2.5vw, 2rem);
+    }
+
+    .hero-text { min-width: 0; }
+
+    .muyu {
+      width: clamp(116px, 16.5vw, 168px);
+      justify-self: end;
+    }
+
+    .muyu svg { display: block; width: 100%; height: auto; }
+
+    /* 木槌绕右上角的手柄旋转 */
+    .muyu .mallet {
+      transform-box: view-box;
+      transform-origin: 190px 30px;
+      animation: tap 1.3s cubic-bezier(.45, 0, .2, 1) infinite;
+    }
+
+    /* 敲到的一瞬间整体压扁一点 */
+    .muyu .fish {
+      transform-box: view-box;
+      transform-origin: 100px 144px;
+      animation: squash 1.3s cubic-bezier(.45, 0, .2, 1) infinite;
+    }
+
+    .muyu .merit {
+      opacity: 0;
+      animation: merit 1.3s ease-out infinite;
+    }
+
+    .muyu text {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      fill: var(--ok);
+    }
+
+    @keyframes tap {
+      0%, 26%   { transform: rotate(30deg); }
+      36%       { transform: rotate(0deg); }
+      43%       { transform: rotate(7deg); }
+      56%, 100% { transform: rotate(30deg); }
+    }
+
+    @keyframes squash {
+      0%, 34%   { transform: scaleY(1); }
+      38%       { transform: scaleY(.95); }
+      47%       { transform: scaleY(1.012); }
+      56%, 100% { transform: scaleY(1); }
+    }
+
+    @keyframes merit {
+      0%, 35%   { opacity: 0; transform: translateY(8px); }
+      42%       { opacity: 1; transform: translateY(0); }
+      80%, 100% { opacity: 0; transform: translateY(-14px); }
     }
 
     /* ============ Tracker ============ */
@@ -342,11 +424,14 @@
       .grid { grid-template-columns: 1fr; }
       .days .unit { font-size: .8rem; }
       .units { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: .75rem; }
+      .hero { grid-template-columns: 1fr; }
+      .muyu { width: 104px; justify-self: center; margin-top: .4rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .fade { opacity: 1; transform: none; animation: none; }
       .dot { animation: none; }
+      .muyu .mallet, .muyu .fish, .muyu .merit { animation: none; }
       body, .card, .stat { transition: none; }
     }
   </style>
@@ -359,10 +444,46 @@
     </header>
 
     <div class="body">
-      <p class="pill fade d1"><span class="dot" aria-hidden="true"></span>Available for new opportunities</p>
+      <div class="hero fade d1">
+        <div class="hero-text">
+          <p class="pill"><span class="dot" aria-hidden="true"></span>Available for new opportunities</p>
 
-      <h1 class="fade d1">当前处于 GAP 状态。</h1>
-      <p class="lede fade d2">暂时没有工作，但系统运行正常。</p>
+          <h1>当前处于 GAP 状态。</h1>
+          <p class="lede">暂时没有工作，但系统运行正常。</p>
+        </div>
+
+        <div class="muyu" aria-hidden="true">
+          <svg viewBox="0 0 200 170" focusable="false">
+            <ellipse cx="100" cy="153" rx="56" ry="7" fill="var(--ink)" opacity=".07"/>
+
+            <!-- 蒲团 -->
+            <ellipse cx="100" cy="145" rx="58" ry="12" fill="var(--cushion)"/>
+
+            <!-- 木鱼 -->
+            <g class="fish">
+              <path d="M100 62C143 62 170 84 170 106c0 23-30 37-70 37S30 129 30 106c0-22 27-44 70-44z" fill="var(--wood)" stroke="var(--wood-3)" stroke-width="1.4" stroke-opacity=".35"/>
+              <path d="M52 92c9-20 27-30 48-30 15 0 28 4 38 12-13-6-26-9-38-9-19 0-37 8-48 27z" fill="var(--wood-hi)"/>
+              <ellipse cx="128" cy="70" rx="19" ry="13" fill="var(--wood-2)"/>
+              <ellipse cx="124" cy="65" rx="11" ry="6" fill="var(--wood)" opacity=".5"/>
+              <path d="M56 118c16 14 72 14 88 0-2 16-20 25-44 25s-42-9-44-25z" fill="var(--wood-2)"/>
+              <path d="M54 116c16 14 76 14 92 0" fill="none" stroke="var(--wood-3)" stroke-width="9" stroke-linecap="round"/>
+            </g>
+
+            <!-- 木槌 -->
+            <g class="mallet">
+              <line x1="190" y1="30" x2="139" y2="43" stroke="var(--wood-2)" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="191" cy="30" r="4.5" fill="var(--wood-3)" opacity=".6"/>
+              <circle cx="128" cy="46" r="13" fill="var(--wood)" stroke="var(--wood-3)" stroke-width="1.2" stroke-opacity=".3"/>
+              <circle cx="123" cy="41" r="4.5" fill="var(--wood-hi)"/>
+            </g>
+
+            <!-- 功德 +1 -->
+            <g class="merit">
+              <text x="76" y="48" text-anchor="middle">功德 +1</text>
+            </g>
+          </svg>
+        </div>
+      </div>
 
       <section class="tracker fade d3" aria-labelledby="tracker-label">
         <p class="label" id="tracker-label">Unemployment Tracker</p>
