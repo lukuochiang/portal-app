@@ -403,7 +403,27 @@
     }
     .person:first-child { border-top: 0; padding-top: 0; }
 
-    .person-top { margin-bottom: .05rem; }
+    .person-top {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      margin-bottom: .05rem;
+    }
+
+    .avatar {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.55rem;
+      height: 1.55rem;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--card);
+      font-size: .84rem;
+      line-height: 1;
+      user-select: none;
+    }
 
     .who {
       font-family: var(--mono);
@@ -455,7 +475,7 @@
 
     .editor-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 8.6rem 1.9rem;
+      grid-template-columns: 1.9rem minmax(0, 1fr) 8.6rem 1.9rem;
       gap: .45rem;
       align-items: center;
     }
@@ -495,6 +515,74 @@
       transition: color .15s, border-color .15s;
     }
     .row-del:hover { color: #c45a3d; border-color: #c45a3d; }
+
+    /* ---- 头像选择 ---- */
+    .avatar-pick {
+      width: 1.9rem;
+      height: 1.9rem;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--card);
+      font-size: .85rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .avatar-pick:hover { border-color: var(--ink-2); }
+    .avatar-pick[aria-expanded="true"] {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 3px var(--ok-bg);
+    }
+
+    .avatar-pop {
+      position: absolute;
+      z-index: 30;
+      width: 13.5rem;
+      padding: .5rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .10);
+      display: grid;
+      gap: .4rem;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: .15rem;
+    }
+
+    .avatar-opt {
+      padding: .2rem 0;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      font-size: .9rem;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .avatar-opt:hover { background: var(--line-2); }
+    .avatar-opt.is-on { border-color: var(--ok); background: var(--ok-bg); }
+
+    .avatar-input {
+      width: 100%;
+      padding: .3rem .45rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: .74rem;
+      line-height: 1.4;
+    }
+    .avatar-input:focus {
+      outline: none;
+      border-color: var(--ok);
+      box-shadow: 0 0 0 3px var(--ok-bg);
+    }
 
     .editor-foot {
       display: flex;
@@ -760,10 +848,25 @@
          也可以用 ?since=2026-10-01 临时覆盖第一个人的起始日（不写回存储）。
          ------------------------------------------------------------------ */
       var STORAGE_KEY = 'nap.tracker.people.v1';
-      var DEFAULTS = [
-        { name: '我', since: '2025-01-08' },
-        { name: '她', since: '2026-11-02' },
+
+      /* 内置头像：Emoji，无需外部图片；编辑面板里也能输入自定义字符 */
+      var AVATARS = [
+        '🙂', '🐱', '🐶', '🦊', '🐼', '🐧', '🐟', '🌱',
+        '☕', '🌙', '⭐', '🍀', '🍞', '🫧', '🐰', '🪐'
       ];
+
+      var DEFAULTS = [
+        { name: '我', since: '2025-01-08', avatar: '🐱' },
+        { name: '她', since: '2026-11-02', avatar: '🌙' },
+      ];
+
+      function normAvatar(v) {
+        if (typeof v !== 'string') return '';
+        var s = v.trim();
+        if (!s) return '';
+        /* 按字符（含代理对）截断到 2 个码位，避免存入超长串 */
+        return Array.from(s).slice(0, 2).join('');
+      }
 
       function normPeople(raw) {
         if (!Array.isArray(raw)) return null;
@@ -776,7 +879,8 @@
           var since = typeof it.since === 'string' ? it.since.trim() : '';
           out.push({
             name: name,
-            since: /^\d{4}-\d{2}-\d{2}$/.test(since) ? since : ''
+            since: /^\d{4}-\d{2}-\d{2}$/.test(since) ? since : '',
+            avatar: normAvatar(it.avatar)
           });
         }
         return out;
@@ -788,7 +892,7 @@
           if (saved) return saved;
         } catch (e) { /* 存储不可用或内容损坏时回退到默认值 */ }
         return DEFAULTS.map(function (p) {
-          return { name: p.name, since: p.since };
+          return { name: p.name, since: p.since, avatar: p.avatar };
         });
       }
 
@@ -849,8 +953,12 @@
       var ticking = false;
 
       function displayList() {
-        var mapped = people.map(function (p) {
-          return { name: p.name || '某人', since: parseISO(p.since) };
+        var mapped = people.map(function (p, i) {
+          return {
+            name: p.name || '某人',
+            since: parseISO(p.since),
+            avatar: p.avatar || AVATARS[i % AVATARS.length]
+          };
         });
         if (qSince && mapped.length) mapped[0].since = qSince;
         return mapped.filter(function (p) { return p.since; });
@@ -866,11 +974,14 @@
         var el = document.createElement('div');
         el.className = 'person';
         el.innerHTML =
-          '<div class="person-top"><span class="who"></span></div>' +
+          '<div class="person-top">' +
+            '<span class="avatar" aria-hidden="true"></span>' +
+            '<span class="who"></span></div>' +
           '<p class="days" aria-live="polite">' +
             '<span class="num">---</span><span class="unit">Days</span></p>' +
           '<div class="units" aria-hidden="true" hidden>' + unitCells() + '</div>' +
           '<p class="hint">GAP 计时器等待配置</p>';
+        el.querySelector('.avatar').textContent = p.avatar;
         el.querySelector('.who').textContent = p.name;
         return el;
       }
@@ -939,10 +1050,113 @@
         }
       }
 
+      /* ---- 头像选择弹层 ------------------------------------------------ */
+      var popEl = null;      // 当前打开的面板
+      var popBtn = null;     // 触发面板的按钮
+
+      function closeAvatarPop() {
+        if (popEl) { popEl.remove(); popEl = null; }
+        if (popBtn) {
+          popBtn.setAttribute('aria-expanded', 'false');
+          popBtn = null;
+        }
+      }
+
+      function applyAvatar(btn, value) {
+        var v = normAvatar(value) || AVATARS[0];
+        btn.dataset.value = v;
+        btn.textContent = v;
+      }
+
+      function openAvatarPop(btn) {
+        if (popBtn === btn) { closeAvatarPop(); return; }
+        closeAvatarPop();
+
+        var pop = document.createElement('div');
+        pop.className = 'avatar-pop';
+        pop.setAttribute('role', 'dialog');
+        pop.setAttribute('aria-label', '选择头像');
+
+        var grid = document.createElement('div');
+        grid.className = 'avatar-grid';
+        for (var i = 0; i < AVATARS.length; i++) {
+          (function (a) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'avatar-opt';
+            b.textContent = a;
+            if (btn.dataset.value === a) b.classList.add('is-on');
+            b.addEventListener('click', function () {
+              applyAvatar(btn, a);
+              closeAvatarPop();
+            });
+            grid.appendChild(b);
+          })(AVATARS[i]);
+        }
+
+        var custom = document.createElement('input');
+        custom.type = 'text';
+        custom.className = 'avatar-input';
+        custom.maxLength = 4;
+        custom.placeholder = '自定义头像（如 🦦）';
+        custom.setAttribute('aria-label', '自定义头像，1 到 2 个字符');
+        if (AVATARS.indexOf(btn.dataset.value) < 0) custom.value = btn.dataset.value;
+        custom.addEventListener('input', function () {
+          applyAvatar(btn, custom.value);
+        });
+
+        pop.appendChild(grid);
+        pop.appendChild(custom);
+        document.body.appendChild(pop);
+
+        /* 定位到按钮正下方，右侧超界时向左收 */
+        var r = btn.getBoundingClientRect();
+        var pw = pop.offsetWidth;
+        var left = r.left + window.pageXOffset;
+        var maxLeft = window.pageXOffset + document.documentElement.clientWidth - pw - 8;
+        if (left > maxLeft) left = Math.max(8, maxLeft);
+        pop.style.top = (r.bottom + window.pageYOffset + 6) + 'px';
+        pop.style.left = left + 'px';
+
+        popEl = pop;
+        popBtn = btn;
+        btn.setAttribute('aria-expanded', 'true');
+        custom.focus();
+      }
+
+      document.addEventListener('click', function (e) {
+        if (!popEl) return;
+        if (popEl.contains(e.target) || (popBtn && popBtn.contains(e.target))) return;
+        closeAvatarPop();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && popEl) {
+          var b = popBtn;
+          closeAvatarPop();
+          if (b) b.focus();
+        }
+      });
+
+      window.addEventListener('resize', closeAvatarPop);
+      window.addEventListener('scroll', closeAvatarPop, true);
+
       /* ---- 编辑面板 ---------------------------------------------------- */
-      function makeRow(p) {
+      function makeRow(p, fallback) {
         var row = document.createElement('div');
         row.className = 'editor-row';
+
+        var av = document.createElement('button');
+        av.type = 'button';
+        av.className = 'avatar-pick';
+        av.dataset.value = p && p.avatar ? p.avatar : (fallback || AVATARS[0]);
+        av.textContent = av.dataset.value;
+        av.setAttribute('aria-label', '选择头像');
+        av.setAttribute('aria-haspopup', 'dialog');
+        av.setAttribute('aria-expanded', 'false');
+        av.addEventListener('click', function () {
+          openAvatarPop(av);
+        });
 
         var name = document.createElement('input');
         name.type = 'text';
@@ -965,9 +1179,11 @@
         del.textContent = '×';
         del.setAttribute('aria-label', '删除这一行');
         del.addEventListener('click', function () {
+          closeAvatarPop();
           row.remove();
         });
 
+        row.appendChild(av);
         row.appendChild(name);
         row.appendChild(date);
         row.appendChild(del);
@@ -975,18 +1191,20 @@
       }
 
       function fillEditor() {
+        closeAvatarPop();
         rowsEl.innerHTML = '';
         if (people.length === 0) {
           rowsEl.appendChild(makeRow(null));
           return;
         }
         for (var i = 0; i < people.length; i++) {
-          rowsEl.appendChild(makeRow(people[i]));
+          rowsEl.appendChild(makeRow(people[i], AVATARS[i % AVATARS.length]));
         }
       }
 
       function setEditorOpen(open) {
         if (open) fillEditor();
+        else closeAvatarPop();
         editorEl.hidden = !open;
         editBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         editBtn.textContent = open ? '收起' : '编辑';
@@ -1001,7 +1219,7 @@
       });
 
       document.getElementById('add-row').addEventListener('click', function () {
-        var row = makeRow(null);
+        var row = makeRow(null, AVATARS[rowsEl.children.length % AVATARS.length]);
         rowsEl.appendChild(row);
         row.querySelector('.f-name').focus();
       });
@@ -1018,6 +1236,7 @@
         var bad = null;
 
         for (var i = 0; i < rows.length; i++) {
+          var avEl = rows[i].querySelector('.avatar-pick');
           var nameEl = rows[i].querySelector('.f-name');
           var dateEl = rows[i].querySelector('.f-date');
           var name = nameEl.value.trim();
@@ -1030,7 +1249,11 @@
             continue;
           }
           dateEl.removeAttribute('aria-invalid');
-          next.push({ name: name, since: since });
+          next.push({
+            name: name,
+            since: since,
+            avatar: normAvatar(avEl.dataset.value)
+          });
         }
 
         if (bad) {
