@@ -22,6 +22,7 @@ job/
 ├── quotes.html   # 失业语录
 ├── card.html     # 招聘卡
 ├── style.css     # 四个页面共用的样式与配色变量
+├── theme.js      # 主题切换：跟随系统 / 夜间 / 日间
 ├── favicon.svg   # 深底白 J + 橙色状态点
 ├── favicon.ico   # 16/32/48/64/128/256 多尺寸
 └── README.md
@@ -47,6 +48,7 @@ python3 -m http.server 8000
 | 语录 | `quotes.html` 脚本里的 `QUOTES` 数组 |
 | 日报素材 | `daily.html` 脚本里的 `FIELDS` 与 `FISH` 数组 |
 | 配色 | `style.css` 顶部的 `:root` 与 `[data-theme="dark"]` 变量 |
+| 默认主题 | `theme.js` 里的 `KEY` 与 `MODES`；用户选择存 `localStorage`（`jobless.theme`） |
 
 计时器默认不显示（保持设计稿原样）；填了起始日之后，状态行会变成
 「当前职业状态：自由待业人士 · 已待业 12 天」。

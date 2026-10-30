@@ -8,6 +8,7 @@
 
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
   <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
 
   <meta name="robots" content="noindex, nofollow">
@@ -18,7 +19,11 @@
     <article class="card">
       <header class="head">
         <a class="brand" href="index.html">JOBLESS<sup>®</sup></a>
-        <span class="pill">目前暂停营业</span>
+        <div class="head-acts">
+          <span class="pill">目前暂停营业</span>
+          <button class="theme-btn" type="button" data-theme-toggle
+                  aria-label="主题：跟随系统，点击切换" title="主题：跟随系统">🖥️</button>
+        </div>
       </header>
 
       <section class="hero fade d1">
@@ -34,6 +39,8 @@
           <li class="chip">TypeScript</li>
           <li class="chip">React</li>
           <li class="chip">Vue</li>
+          <li class="chip">Java</li>
+          <li class="chip">数据库</li>
           <li class="chip">Node.js</li>
           <li class="chip">界面设计</li>
           <li class="chip">文案</li>
@@ -55,10 +62,10 @@
     </article>
 
     <nav class="nav" aria-label="站点导航">
-      <a href="index.html">状态</a>
-      <a href="daily.html">待业日报</a>
-      <a href="quotes.html">失业语录</a>
-      <a href="card.html" aria-current="page">招聘卡</a>
+      <a href="index.html"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.8 12.4h4.3l2.4-5.9 3.6 11.6 2.4-5.7h5.7"/></svg>状态</a>
+      <a href="daily.html"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.4" y="5.4" width="17.2" height="15.2" rx="2.4"/><path d="M3.4 10.2h17.2M8.1 3.4v3.6M15.9 3.4v3.6"/></svg>待业日报</a>
+      <a href="quotes.html"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 12.2a7.2 7.2 0 0 1-7.2 7.2H8.4L4.2 21.8l.9-4.1a7.2 7.2 0 0 1 7.9-13.1 7.2 7.2 0 0 1 7.2 7.6Z"/><path d="M9.2 10.6h6.4M9.2 13.6h4.4"/></svg>失业语录</a>
+      <a href="card.html" aria-current="page"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.6" y="5.4" width="18.8" height="13.2" rx="2.4"/><circle cx="8.6" cy="10.6" r="1.9"/><path d="M5.6 15.6h6M13.6 9.6h5M13.6 12.6h5"/></svg>招聘卡</a>
     </nav>
   </div>
 </body>
