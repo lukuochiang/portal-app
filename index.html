@@ -241,6 +241,41 @@
       text-transform: uppercase;
     }
 
+    /* ---- 年 / 月 / 天 / 时 / 分 / 秒 / 毫秒 ---- */
+    .units {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: .45rem .5rem;
+      margin: .1rem 0 .7rem;
+    }
+    .units[hidden] { display: none; }
+
+    .units .u {
+      display: flex;
+      flex-direction: column;
+      gap: .16rem;
+      min-width: 0;
+    }
+
+    .units b {
+      font-family: var(--mono);
+      font-size: clamp(.95rem, 2.4vw, 1.16rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .02em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .units i {
+      font-style: normal;
+      font-family: var(--mono);
+      font-size: .62rem;
+      letter-spacing: .14em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
     .hint {
       margin: 0;
       font-size: .84rem;
@@ -289,17 +324,16 @@
     }
 
     /* ============ Entrance ============ */
+    /* 只位移、不改透明度：动画不执行时内容也始终可见 */
     .fade {
-      opacity: 0;
-      transform: translateY(10px);
-      animation: rise .85s cubic-bezier(.22, 1, .36, 1) forwards;
+      animation: rise .85s cubic-bezier(.22, 1, .36, 1) both;
     }
     .d1 { animation-delay: .02s; }
     .d2 { animation-delay: .10s; }
     .d3 { animation-delay: .18s; }
     .d4 { animation-delay: .26s; }
 
-    @keyframes rise { to { opacity: 1; transform: none; } }
+    @keyframes rise { from { transform: translateY(10px); } }
 
     /* ============ Responsive ============ */
     @media (max-width: 620px) {
@@ -307,6 +341,7 @@
       .kicker { white-space: normal; line-height: 1.5; }
       .grid { grid-template-columns: 1fr; }
       .days .unit { font-size: .8rem; }
+      .units { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: .75rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -335,6 +370,15 @@
           <span class="num" id="days">---</span>
           <span class="unit">Days</span>
         </p>
+        <div class="units" id="units" aria-hidden="true" hidden>
+          <span class="u"><b id="u-y">0</b><i>年</i></span>
+          <span class="u"><b id="u-mo">0</b><i>月</i></span>
+          <span class="u"><b id="u-d">0</b><i>天</i></span>
+          <span class="u"><b id="u-h">00</b><i>时</i></span>
+          <span class="u"><b id="u-mi">00</b><i>分</i></span>
+          <span class="u"><b id="u-s">00</b><i>秒</i></span>
+          <span class="u"><b id="u-ms">000</b><i>毫秒</i></span>
+        </div>
         <p class="hint" id="hint">GAP 计时器等待配置</p>
       </section>
 
@@ -360,7 +404,7 @@
          自动算天数；留 null 则保持参考稿里的 "---" 与「等待配置」提示。
          也可以不改代码，用 ?since=2026-10-01 临时覆盖。
          ------------------------------------------------------------------ */
-      var GAP_SINCE = null;
+      var GAP_SINCE = '2025-01-07';
 
       var daysEl = document.getElementById('days');
       var hintEl = document.getElementById('hint');
@@ -372,30 +416,83 @@
         return isNaN(d.getTime()) ? null : d;
       }
 
-      function today() {
-        var n = new Date();
-        return new Date(n.getFullYear(), n.getMonth(), n.getDate());
-      }
-
       function fmt(d) {
         return d.getFullYear() + '.' +
           String(d.getMonth() + 1).padStart(2, '0') + '.' +
           String(d.getDate()).padStart(2, '0');
       }
 
+      function pad(v, w) {
+        var s = String(v);
+        while (s.length < w) s = '0' + s;
+        return s;
+      }
+
+      /* 从 a 到 b 的日历差：年 / 月 / 天 + 时 / 分 / 秒 / 毫秒 */
+      function parts(a, b) {
+        var y = b.getFullYear() - a.getFullYear();
+        var mo = b.getMonth() - a.getMonth();
+        var d = b.getDate() - a.getDate();
+        var h = b.getHours() - a.getHours();
+        var mi = b.getMinutes() - a.getMinutes();
+        var s = b.getSeconds() - a.getSeconds();
+        var ms = b.getMilliseconds() - a.getMilliseconds();
+
+        if (ms < 0) { ms += 1000; s--; }
+        if (s < 0) { s += 60; mi--; }
+        if (mi < 0) { mi += 60; h--; }
+        if (h < 0) { h += 24; d--; }
+        if (d < 0) { d += new Date(b.getFullYear(), b.getMonth(), 0).getDate(); mo--; }
+        if (mo < 0) { mo += 12; y--; }
+
+        return { y: y, mo: mo, d: d, h: h, mi: mi, s: s, ms: ms };
+      }
+
       var q = new URLSearchParams(location.search).get('since');
       var since = parseISO(q) || parseISO(GAP_SINCE);
 
       if (since) {
-        var diff = Math.round((today() - since) / 86400000);
-        var n = Math.max(0, diff);
+        var unitsEl = document.getElementById('units');
+        var uY = document.getElementById('u-y');
+        var uMo = document.getElementById('u-mo');
+        var uD = document.getElementById('u-d');
+        var uH = document.getElementById('u-h');
+        var uMi = document.getElementById('u-mi');
+        var uS = document.getElementById('u-s');
+        var uMs = document.getElementById('u-ms');
 
-        daysEl.textContent = String(n);
-        hintEl.textContent = n === 0
-          ? '自 ' + fmt(since) + ' 起 · 第 1 天'
-          : '自 ' + fmt(since) + ' 起';
-        daysEl.closest('.days').setAttribute(
-          'aria-label', '已待业 ' + n + ' 天');
+        unitsEl.hidden = false;
+
+        var lastDays = -1;
+
+        (function tick() {
+          var now = new Date();
+          var p = now < since
+            ? { y: 0, mo: 0, d: 0, h: 0, mi: 0, s: 0, ms: 0 }
+            : parts(since, now);
+
+          uY.textContent = String(p.y);
+          uMo.textContent = String(p.mo);
+          uD.textContent = String(p.d);
+          uH.textContent = pad(p.h, 2);
+          uMi.textContent = pad(p.mi, 2);
+          uS.textContent = pad(p.s, 2);
+          uMs.textContent = pad(p.ms, 3);
+
+          /* 大号天数只在跨天时改，避免每帧都写 aria-live */
+          var n = Math.max(0, Math.floor((now - since) / 86400000));
+          if (n !== lastDays) {
+            lastDays = n;
+            daysEl.textContent = String(n);
+            hintEl.textContent = n === 0
+              ? '自 ' + fmt(since) + ' 起 · 第 1 天'
+              : '自 ' + fmt(since) + ' 起';
+            daysEl.closest('.days').setAttribute(
+              'aria-label', '已待业 ' + p.y + ' 年 ' + p.mo + ' 个月 ' + p.d + ' 天');
+          }
+
+          requestAnimationFrame(tick);
+        })();
       }
 
       /* ---- Keep the browser-chrome colour in sync with the theme ---- */
