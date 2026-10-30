@@ -18,6 +18,16 @@
   <meta property="og:url" content="https://nap.fs.kg/">
   <meta name="twitter:card" content="summary">
 
+  <!-- 主题：在样式计算前定好 data-theme，避免首帧闪白/闪黑 -->
+  <script>
+    (function () {
+      var v = 'auto';
+      try { v = localStorage.getItem('nap.theme') || 'auto'; } catch (e) {}
+      if (v !== 'dark' && v !== 'light') v = 'auto';
+      document.documentElement.setAttribute('data-theme', v);
+    })();
+  </script>
+
   <style>
     :root {
       /* ---- Palette (edit here to re-theme) ---- */
@@ -53,10 +63,14 @@
               "Liberation Mono", monospace;
 
       --space: clamp(1rem, 3vw, 2.5rem);
+
+      /* 让滚动条 / 原生控件（日期选择等）跟随主题 */
+      color-scheme: light;
     }
 
     /* ---- Dark palette ---- */
     [data-theme="dark"] {
+      color-scheme: dark;
       --paper:  #0c0c0b;
       --card:   #151514;
       --ink:    #f2f2ee;
@@ -82,6 +96,7 @@
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
+        color-scheme: dark;
         --paper:  #0c0c0b;
         --card:   #151514;
         --ink:    #f2f2ee;
@@ -147,12 +162,38 @@
     /* ============ Head ============ */
     .head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 1rem;
       padding-bottom: 1.05rem;
       border-bottom: 1px solid var(--line);
     }
+
+    .head-acts {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    /* 主题切换：🖥️ 跟随系统 / 🌙 夜间 / ☀️ 日间 */
+    .theme-btn {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      font-size: .8rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color .25s, background-color .25s;
+    }
+    .theme-btn:hover { border-color: var(--ink-2); }
+    .theme-btn:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
 
     .mark {
       font-family: var(--sans);
@@ -690,7 +731,11 @@
   <article class="card">
     <header class="head">
       <span class="mark">GAP.</span>
-      <span class="kicker">Personal Status Dashboard</span>
+      <div class="head-acts">
+        <span class="kicker">Personal Status Dashboard</span>
+        <button class="theme-btn" type="button" data-theme-toggle
+                aria-label="主题：跟随系统，点击切换" title="主题：跟随系统">🖥️</button>
+      </div>
     </header>
 
     <div class="body">
@@ -1269,23 +1314,63 @@
 
       render();
 
-      /* ---- Keep the browser-chrome colour in sync with the theme ---- */
+      /* ---- 主题：跟随系统（🖥️）/ 夜间（🌙）/ 日间（☀️）---- */
+      var THEME_KEY = 'nap.theme';
+      var THEMES = ['auto', 'dark', 'light'];
+      var THEME_ICON = { auto: '🖥️', dark: '🌙', light: '☀️' };
+      var THEME_NAME = { auto: '跟随系统', dark: '夜间', light: '日间' };
+
+      var rootEl = document.documentElement;
       var meta = document.querySelector('meta[name="theme-color"]');
-      function isDark() {
-        var m = document.documentElement.getAttribute('data-theme');
-        if (m === 'dark') return true;
-        if (m === 'light') return false;
-        return window.matchMedia &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+      function themeNow() {
+        var v = rootEl.getAttribute('data-theme');
+        return THEMES.indexOf(v) >= 0 ? v : 'auto';
       }
+
+      /* 跟着当前实际底色改浏览器 chrome 颜色（auto 时也不会错） */
       function syncMeta() {
-        if (meta) meta.setAttribute('content', isDark() ? '#0c0c0b' : '#fafaf9');
+        if (!meta) return;
+        var paper = getComputedStyle(rootEl).getPropertyValue('--paper').trim();
+        if (paper) meta.setAttribute('content', paper);
       }
+
+      function paintTheme() {
+        var mode = themeNow();
+        var btns = document.querySelectorAll('[data-theme-toggle]');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].textContent = THEME_ICON[mode];
+          btns[i].setAttribute('aria-label', '主题：' + THEME_NAME[mode] + '，点击切换');
+          btns[i].setAttribute('title', '主题：' + THEME_NAME[mode]);
+        }
+      }
+
+      function setTheme(mode) {
+        rootEl.setAttribute('data-theme', mode);
+        try {
+          localStorage.setItem(THEME_KEY, mode);
+        } catch (e) { /* 隐私模式下忽略写入 */ }
+        paintTheme();
+        syncMeta();
+      }
+
+      var themeBtns = document.querySelectorAll('[data-theme-toggle]');
+      for (var ti = 0; ti < themeBtns.length; ti++) {
+        themeBtns[ti].addEventListener('click', function () {
+          setTheme(THEMES[(THEMES.indexOf(themeNow()) + 1) % THEMES.length]);
+        });
+      }
+
+      paintTheme();
       syncMeta();
+
       var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
       if (mq) {
-        if (mq.addEventListener) mq.addEventListener('change', syncMeta);
-        else if (mq.addListener) mq.addListener(syncMeta);
+        var onScheme = function () {
+          if (themeNow() === 'auto') syncMeta();
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onScheme);
+        else if (mq.addListener) mq.addListener(onScheme);
       }
     })();
   </script>
