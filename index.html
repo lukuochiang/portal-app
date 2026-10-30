@@ -40,6 +40,7 @@
       --wood-hi:  #efdcc0;
       --cushion:  #dfe9dd;
       --robe:     #e3a052;
+      --robe-2:   #c9842f;
 
       --shadow:   0 1px 2px rgba(15, 15, 14, .04),
                   0 18px 40px -24px rgba(15, 15, 14, .18);
@@ -74,6 +75,7 @@
       --wood-hi:  #dcc39e;
       --cushion:  #26311f;
       --robe:     #d8924a;
+      --robe-2:   #b06f2c;
 
       --shadow: 0 1px 2px rgba(0, 0, 0, .5),
                 0 20px 44px -26px rgba(0, 0, 0, .9);
@@ -98,6 +100,7 @@
         --wood-hi:  #dcc39e;
         --cushion:  #26311f;
         --robe:     #d8924a;
+        --robe-2:   #b06f2c;
 
         --shadow: 0 1px 2px rgba(0, 0, 0, .5),
                   0 20px 44px -26px rgba(0, 0, 0, .9);
@@ -237,23 +240,37 @@
 
     .muyu svg { display: block; width: 100%; height: auto; }
 
-    /* 木槌绕右上角的手柄旋转 */
+    /* 木槌绕小和尚的握点旋转 */
     .muyu .mallet {
       transform-box: view-box;
-      transform-origin: 189px 44px;
+      transform-origin: 148px 92px;
       animation: tap 1.3s cubic-bezier(.45, 0, .2, 1) infinite;
     }
 
     /* 敲到的一瞬间整体压扁一点 */
     .muyu .fish {
       transform-box: view-box;
-      transform-origin: 100px 144px;
+      transform-origin: 72px 147px;
       animation: squash 1.3s cubic-bezier(.45, 0, .2, 1) infinite;
     }
 
     .muyu .merit {
       opacity: 0;
       animation: merit 1.3s ease-out infinite;
+    }
+
+    /* 佛珠：整串轻摆 + 逐颗滚动，像在捻珠 */
+    .muyu .beads {
+      transform-box: view-box;
+      transform-origin: 157px 136px;
+      animation: beads-swing 2.8s ease-in-out infinite;
+    }
+
+    .muyu .beads circle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: bead-roll 1.4s ease-in-out infinite;
+      animation-delay: calc(var(--i, 0) * -0.175s);
     }
 
     .muyu text {
@@ -264,10 +281,10 @@
     }
 
     @keyframes tap {
-      0%, 26%   { transform: rotate(30deg); }
+      0%, 26%   { transform: rotate(20deg); }
       36%       { transform: rotate(0deg); }
-      43%       { transform: rotate(7deg); }
-      56%, 100% { transform: rotate(30deg); }
+      43%       { transform: rotate(5deg); }
+      56%, 100% { transform: rotate(20deg); }
     }
 
     @keyframes squash {
@@ -281,6 +298,16 @@
       0%, 35%   { opacity: 0; transform: translateY(8px); }
       42%       { opacity: 1; transform: translateY(0); }
       80%, 100% { opacity: 0; transform: translateY(-14px); }
+    }
+
+    @keyframes beads-swing {
+      0%, 100% { transform: rotate(-6deg); }
+      50%      { transform: rotate(6deg); }
+    }
+
+    @keyframes bead-roll {
+      0%, 100% { transform: scale(1); }
+      45%      { transform: scale(1.34); }
     }
 
     /* ============ Tracker ============ */
@@ -452,7 +479,8 @@
     @media (prefers-reduced-motion: reduce) {
       .fade { opacity: 1; transform: none; animation: none; }
       .dot { animation: none; }
-      .muyu .mallet, .muyu .fish, .muyu .merit { animation: none; }
+      .muyu .mallet, .muyu .fish, .muyu .merit,
+      .muyu .beads, .muyu .beads circle { animation: none; }
       body, .card, .stat { transition: none; }
     }
   </style>
@@ -474,46 +502,102 @@
         </div>
 
         <div class="muyu" aria-hidden="true">
-          <svg viewBox="0 0 200 170" focusable="false">
-            <ellipse cx="100" cy="153" rx="56" ry="7" fill="var(--ink)" opacity=".07"/>
+          <svg viewBox="0 0 240 180" focusable="false">
+            <!-- 木鱼蒲团 -->
+            <ellipse cx="72" cy="150" rx="42" ry="10" fill="var(--cushion)"/>
+            <ellipse cx="72" cy="146" rx="35" ry="6.5" fill="#ffffff" opacity=".15"/>
+            <ellipse cx="72" cy="156" rx="34" ry="5" fill="var(--ink)" opacity=".05"/>
 
-            <!-- 蒲团 -->
-            <ellipse cx="100" cy="145" rx="58" ry="12" fill="var(--cushion)"/>
-
-            <!-- 木鱼 -->
+            <!-- 木鱼（第一版造型，按当前尺寸等比缩放） -->
             <g class="fish">
-              <path d="M100 62C143 62 170 84 170 106c0 23-30 37-70 37S30 129 30 106c0-22 27-44 70-44z" fill="var(--wood)" stroke="var(--wood-3)" stroke-width="1.4" stroke-opacity=".35"/>
-              <path d="M52 92c9-20 27-30 48-30 15 0 28 4 38 12-13-6-26-9-38-9-19 0-37 8-48 27z" fill="var(--wood-hi)"/>
-              <ellipse cx="128" cy="70" rx="19" ry="13" fill="var(--wood-2)"/>
-              <ellipse cx="124" cy="65" rx="11" ry="6" fill="var(--wood)" opacity=".5"/>
-              <path d="M56 118c16 14 72 14 88 0-2 16-20 25-44 25s-42-9-44-25z" fill="var(--wood-2)"/>
-              <path d="M54 116c16 14 76 14 92 0" fill="none" stroke="var(--wood-3)" stroke-width="9" stroke-linecap="round"/>
+              <g transform="translate(6,52.35) scale(0.66)">
+                <path d="M100 62C143 62 170 84 170 106c0 23-30 37-70 37S30 129 30 106c0-22 27-44 70-44z" fill="var(--wood)" stroke="var(--wood-3)" stroke-width="1.4" stroke-opacity=".28"/>
+                <path d="M52 92c9-20 27-30 48-30 15 0 28 4 38 12-13-6-26-9-38-9-19 0-37 8-48 27z" fill="var(--wood-hi)"/>
+                <ellipse cx="128" cy="70" rx="19" ry="13" fill="var(--wood-2)"/>
+                <ellipse cx="124" cy="65" rx="11" ry="6" fill="var(--wood)" opacity=".5"/>
+                <path d="M56 118c16 14 72 14 88 0-2 16-20 25-44 25s-42-9-44-25z" fill="var(--wood-2)"/>
+                <path d="M54 116c16 14 76 14 92 0" fill="none" stroke="var(--wood-3)" stroke-width="9" stroke-linecap="round"/>
+              </g>
             </g>
 
-            <!-- 小和尚（右上角，手搭在木槌上） -->
+            <!-- 小和尚的蒲团 -->
+            <ellipse cx="174" cy="154" rx="36" ry="10" fill="var(--cushion)"/>
+            <ellipse cx="174" cy="150" rx="29" ry="6.5" fill="#ffffff" opacity=".15"/>
+            <ellipse cx="174" cy="160" rx="30" ry="5" fill="var(--ink)" opacity=".05"/>
+
+            <!-- 小和尚（侧面，朝向木鱼） -->
             <g class="monk">
-              <path d="M169 50 C169 36 175 30 186 30 C197 30 199 36 199 50 L199 68 C199 73 194 76 186 76 C178 76 169 73 169 68 Z" fill="var(--robe)"/>
-              <circle cx="186" cy="24" r="11" fill="#f4c9a4"/>
-              <circle cx="186" cy="16.5" r="1.6" fill="#cf8a4a"/>
-              <circle cx="182" cy="24" r="1.6" fill="#2a2a27"/>
-              <circle cx="190" cy="24" r="1.6" fill="#2a2a27"/>
-              <path d="M182 28 q4 3 8 0" stroke="#cc8a5a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-              <path d="M180 37 C184 40 187 42 188 45" stroke="#f4c9a4" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <!-- 盘坐的双腿 -->
+              <ellipse cx="166" cy="147" rx="30" ry="11" fill="var(--robe)"/>
+              <path d="M142 144 C154 151 182 151 194 144" fill="none" stroke="#3a2410" opacity=".09" stroke-width="2" stroke-linecap="round"/>
+
+              <!-- 身体 -->
+              <path d="M158 94 C152 105 149 120 148 134 C147 145 152 153 162 154 L190 154 C196 151 197 140 194 126 C191 110 186 97 178 92 C170 89 163 90 158 94 Z" fill="var(--robe)"/>
+              <path d="M160 99 L166 112 L173 99" fill="none" stroke="#3a2410" opacity=".12" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+              <path d="M151 127 C161 132 182 132 192 126" fill="none" stroke="#3a2410" opacity=".09" stroke-width="3" stroke-linecap="round"/>
+
+              <!-- 颈 -->
+              <rect x="164" y="84" width="11" height="9" rx="4" fill="#f2c39c"/>
+
+              <!-- 近侧手臂（举槌） -->
+              <path d="M163 104 C157 99 152 95 149 92" fill="none" stroke="var(--robe)" stroke-width="12" stroke-linecap="round"/>
+              <ellipse cx="148" cy="91" rx="5.4" ry="6" fill="var(--robe-2)" opacity=".8"/>
+
+              <!-- 佛珠（远端手搭在膝上） -->
+              <g class="beads" fill="var(--wood-3)">
+                <circle cx="165"   cy="146"   r="1.9" style="--i:0"/>
+                <circle cx="163.5" cy="151"   r="1.9" style="--i:1"/>
+                <circle cx="159.5" cy="154.1" r="1.9" style="--i:2"/>
+                <circle cx="154.5" cy="154.1" r="1.9" style="--i:3"/>
+                <circle cx="150.5" cy="151"   r="1.9" style="--i:4"/>
+                <circle cx="149"   cy="146"   r="1.9" style="--i:5"/>
+                <circle cx="150.5" cy="141"   r="1.9" style="--i:6"/>
+                <circle cx="154.5" cy="137.9" r="1.9" style="--i:7"/>
+                <circle cx="159.5" cy="137.9" r="1.9" style="--i:8"/>
+                <circle cx="163.5" cy="141"   r="1.9" style="--i:9"/>
+              </g>
+              <ellipse cx="157" cy="136" rx="5.4" ry="5" fill="#f2c39c" stroke="#e0a982" stroke-width=".8"/>
+
+              <!-- 头（侧面，朝左） -->
+              <ellipse cx="170" cy="68" rx="16.5" ry="17.5" fill="#f2c39c"/>
+              <!-- 鼻 -->
+              <path d="M153.8 67.5 C150.6 69 150.6 71.8 153.8 72.8 Z" fill="#f2c39c"/>
+              <!-- 耳 -->
+              <ellipse cx="184" cy="70" rx="3.4" ry="5" fill="#f2c39c" stroke="#e8b98f" stroke-width=".7"/>
+              <path d="M184 67 C182.4 69 182.4 72 184 74" fill="none" stroke="#e8b98f" stroke-width=".7" stroke-linecap="round"/>
+
+              <!-- 戒疤（六点） -->
+              <circle cx="163" cy="56" r="1.4" fill="#cf8a4a"/>
+              <circle cx="170" cy="55" r="1.4" fill="#cf8a4a"/>
+              <circle cx="177" cy="56" r="1.4" fill="#cf8a4a"/>
+              <circle cx="163" cy="61" r="1.4" fill="#cf8a4a"/>
+              <circle cx="170" cy="61" r="1.4" fill="#cf8a4a"/>
+              <circle cx="177" cy="61" r="1.4" fill="#cf8a4a"/>
+
+              <!-- 眼（弯弯的笑眼） -->
+              <path d="M157.5 68.5 q3.2 2.8 6.4 0" fill="none" stroke="#3a2e26" stroke-width="1.9" stroke-linecap="round"/>
+              <!-- 腮红 -->
+              <ellipse cx="159" cy="75" rx="4" ry="2.4" fill="#f7a68a" opacity=".5"/>
+              <!-- 嘴 -->
+              <path d="M160.5 78.5 q2.8 2 5.6 0" fill="none" stroke="#c07a52" stroke-width="1.5" stroke-linecap="round"/>
             </g>
 
-            <!-- 木槌（绕握点旋转） -->
+            <!-- 木槌 -->
             <g class="mallet">
-              <line x1="189" y1="43" x2="141" y2="52" stroke="var(--wood-2)" stroke-width="8" stroke-linecap="round"/>
-              <circle cx="130" cy="54" r="13" fill="var(--wood)" stroke="var(--wood-3)" stroke-width="1.2" stroke-opacity=".3"/>
-              <circle cx="125" cy="49" r="4.5" fill="var(--wood-hi)"/>
+              <line x1="148" y1="92" x2="96" y2="100" stroke="var(--wood-2)" stroke-width="7" stroke-linecap="round"/>
+              <g transform="rotate(-81 90 100)">
+                <rect x="77" y="92.5" width="26" height="15" rx="7" fill="var(--wood)" stroke="var(--wood-3)" stroke-width="1" stroke-opacity=".22"/>
+                <ellipse cx="86" cy="97" rx="5.5" ry="3" fill="var(--wood-hi)" opacity=".55"/>
+              </g>
             </g>
 
-            <!-- 握槌的手（盖在木槌上，像抓住） -->
-            <circle cx="189" cy="44" r="5.2" fill="#f4c9a4" stroke="#e0a982" stroke-width=".8"/>
+            <!-- 握槌的手 -->
+            <ellipse cx="148" cy="92" rx="5.8" ry="5.2" fill="#f2c39c" stroke="#e0a982" stroke-width=".8"/>
+            <path d="M145 93 q3 2.2 6 0" fill="none" stroke="#e0a982" stroke-width=".9" stroke-linecap="round"/>
 
             <!-- 功德 +1 -->
             <g class="merit">
-              <text x="74" y="46" text-anchor="middle">功德 +1</text>
+              <text x="62" y="68" text-anchor="middle">功德 +1</text>
             </g>
           </svg>
         </div>
