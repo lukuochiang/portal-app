@@ -39,6 +39,7 @@
       --wood-3:   #96693c;
       --wood-hi:  #efdcc0;
       --cushion:  #dfe9dd;
+      --robe:     #e3a052;
 
       --shadow:   0 1px 2px rgba(15, 15, 14, .04),
                   0 18px 40px -24px rgba(15, 15, 14, .18);
@@ -72,6 +73,7 @@
       --wood-3:   #7a5730;
       --wood-hi:  #dcc39e;
       --cushion:  #26311f;
+      --robe:     #d8924a;
 
       --shadow: 0 1px 2px rgba(0, 0, 0, .5),
                 0 20px 44px -26px rgba(0, 0, 0, .9);
@@ -95,6 +97,7 @@
         --wood-3:   #7a5730;
         --wood-hi:  #dcc39e;
         --cushion:  #26311f;
+        --robe:     #d8924a;
 
         --shadow: 0 1px 2px rgba(0, 0, 0, .5),
                   0 20px 44px -26px rgba(0, 0, 0, .9);
@@ -237,7 +240,7 @@
     /* 木槌绕右上角的手柄旋转 */
     .muyu .mallet {
       transform-box: view-box;
-      transform-origin: 190px 30px;
+      transform-origin: 189px 44px;
       animation: tap 1.3s cubic-bezier(.45, 0, .2, 1) infinite;
     }
 
@@ -364,6 +367,24 @@
       color: var(--muted);
     }
 
+    /* ---- 多人 ---- */
+    .people { margin-top: clamp(.2rem, .6vw, .45rem); }
+
+    .person {
+      padding: .62rem 0;
+      border-top: 1px solid var(--line-2);
+    }
+    .person:first-child { border-top: 0; padding-top: 0; }
+
+    .person-top { margin-bottom: .05rem; }
+
+    .who {
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .04em;
+      color: var(--ink-2);
+    }
+
     /* ============ Stat grid ============ */
     .grid {
       display: grid;
@@ -469,17 +490,30 @@
               <path d="M54 116c16 14 76 14 92 0" fill="none" stroke="var(--wood-3)" stroke-width="9" stroke-linecap="round"/>
             </g>
 
-            <!-- 木槌 -->
-            <g class="mallet">
-              <line x1="190" y1="30" x2="139" y2="43" stroke="var(--wood-2)" stroke-width="8" stroke-linecap="round"/>
-              <circle cx="191" cy="30" r="4.5" fill="var(--wood-3)" opacity=".6"/>
-              <circle cx="128" cy="46" r="13" fill="var(--wood)" stroke="var(--wood-3)" stroke-width="1.2" stroke-opacity=".3"/>
-              <circle cx="123" cy="41" r="4.5" fill="var(--wood-hi)"/>
+            <!-- 小和尚（右上角，手搭在木槌上） -->
+            <g class="monk">
+              <path d="M169 50 C169 36 175 30 186 30 C197 30 199 36 199 50 L199 68 C199 73 194 76 186 76 C178 76 169 73 169 68 Z" fill="var(--robe)"/>
+              <circle cx="186" cy="24" r="11" fill="#f4c9a4"/>
+              <circle cx="186" cy="16.5" r="1.6" fill="#cf8a4a"/>
+              <circle cx="182" cy="24" r="1.6" fill="#2a2a27"/>
+              <circle cx="190" cy="24" r="1.6" fill="#2a2a27"/>
+              <path d="M182 28 q4 3 8 0" stroke="#cc8a5a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+              <path d="M180 37 C184 40 187 42 188 45" stroke="#f4c9a4" stroke-width="7" fill="none" stroke-linecap="round"/>
             </g>
+
+            <!-- 木槌（绕握点旋转） -->
+            <g class="mallet">
+              <line x1="189" y1="43" x2="141" y2="52" stroke="var(--wood-2)" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="130" cy="54" r="13" fill="var(--wood)" stroke="var(--wood-3)" stroke-width="1.2" stroke-opacity=".3"/>
+              <circle cx="125" cy="49" r="4.5" fill="var(--wood-hi)"/>
+            </g>
+
+            <!-- 握槌的手（盖在木槌上，像抓住） -->
+            <circle cx="189" cy="44" r="5.2" fill="#f4c9a4" stroke="#e0a982" stroke-width=".8"/>
 
             <!-- 功德 +1 -->
             <g class="merit">
-              <text x="76" y="48" text-anchor="middle">功德 +1</text>
+              <text x="74" y="46" text-anchor="middle">功德 +1</text>
             </g>
           </svg>
         </div>
@@ -487,20 +521,7 @@
 
       <section class="tracker fade d3" aria-labelledby="tracker-label">
         <p class="label" id="tracker-label">Unemployment Tracker</p>
-        <p class="days" aria-live="polite">
-          <span class="num" id="days">---</span>
-          <span class="unit">Days</span>
-        </p>
-        <div class="units" id="units" aria-hidden="true" hidden>
-          <span class="u"><b id="u-y">0</b><i>年</i></span>
-          <span class="u"><b id="u-mo">0</b><i>月</i></span>
-          <span class="u"><b id="u-d">0</b><i>天</i></span>
-          <span class="u"><b id="u-h">00</b><i>时</i></span>
-          <span class="u"><b id="u-mi">00</b><i>分</i></span>
-          <span class="u"><b id="u-s">00</b><i>秒</i></span>
-          <span class="u"><b id="u-ms">000</b><i>毫秒</i></span>
-        </div>
-        <p class="hint" id="hint">GAP 计时器等待配置</p>
+        <div class="people" id="people"></div>
       </section>
 
       <div class="grid fade d4">
@@ -520,15 +541,16 @@
 
   <script>
     (function () {
-      /* ---- GAP 计时器 ----------------------------------------------------
-         把 GAP_SINCE 设成开始待业的那天（本地时区，YYYY-MM-DD），计数器就会
-         自动算天数；留 null 则保持参考稿里的 "---" 与「等待配置」提示。
-         也可以不改代码，用 ?since=2026-10-01 临时覆盖。
+      /* ---- GAP 计时器（支持多人）----------------------------------------
+         在 PEOPLE 数组里加人即可：名字 + 起始日（本地时区，YYYY-MM-DD）。
+         某人没有起始日、或数组为空，就保持参考稿的 "---" 与「等待配置」提示。
+         也可以用 ?since=2026-10-01 临时覆盖第一个人的起始日。
          ------------------------------------------------------------------ */
-      var GAP_SINCE = '2025-01-07';
-
-      var daysEl = document.getElementById('days');
-      var hintEl = document.getElementById('hint');
+      var PEOPLE = [
+        { name: '我', since: '2025-01-08' },
+        // 取消下面这行的注释，就能增加第二个待业的人：
+        { name: '她', since: '2026-11-02' },
+      ];
 
       function parseISO(v) {
         if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
@@ -569,49 +591,85 @@
         return { y: y, mo: mo, d: d, h: h, mi: mi, s: s, ms: ms };
       }
 
-      var q = new URLSearchParams(location.search).get('since');
-      var since = parseISO(q) || parseISO(GAP_SINCE);
+      /* ---- 渲染多人 + 统一计时循环 ---- */
+      var peopleEl = document.getElementById('people');
 
-      if (since) {
-        var unitsEl = document.getElementById('units');
-        var uY = document.getElementById('u-y');
-        var uMo = document.getElementById('u-mo');
-        var uD = document.getElementById('u-d');
-        var uH = document.getElementById('u-h');
-        var uMi = document.getElementById('u-mi');
-        var uS = document.getElementById('u-s');
-        var uMs = document.getElementById('u-ms');
+      var qSince = new URLSearchParams(location.search).get('since');
+      if (qSince && PEOPLE.length) PEOPLE[0].since = qSince;
 
-        unitsEl.hidden = false;
+      var list = PEOPLE
+        .map(function (p) {
+          return { name: p.name || '某人', since: parseISO(p.since) };
+        })
+        .filter(function (p) { return p.since; });
 
-        var lastDays = -1;
+      function unitCells() {
+        return ['年', '月', '天', '时', '分', '秒', '毫秒'].map(function (l) {
+          return '<span class="u"><b>0</b><i>' + l + '</i></span>';
+        }).join('');
+      }
+
+      function buildPerson(p) {
+        var el = document.createElement('div');
+        el.className = 'person';
+        el.innerHTML =
+          '<div class="person-top"><span class="who"></span></div>' +
+          '<p class="days" aria-live="polite">' +
+            '<span class="num">---</span><span class="unit">Days</span></p>' +
+          '<div class="units" aria-hidden="true" hidden>' + unitCells() + '</div>' +
+          '<p class="hint">GAP 计时器等待配置</p>';
+        el.querySelector('.who').textContent = p.name;
+        return el;
+      }
+
+      if (list.length === 0) {
+        peopleEl.innerHTML =
+          '<p class="days" aria-live="polite">' +
+            '<span class="num">---</span><span class="unit">Days</span></p>' +
+          '<p class="hint">GAP 计时器等待配置</p>';
+      } else {
+        var refs = list.map(function (p) {
+          var el = buildPerson(p);
+          peopleEl.appendChild(el);
+          el.querySelector('.units').hidden = false;
+          return {
+            p: p,
+            daysEl: el.querySelector('.days'),
+            numEl: el.querySelector('.num'),
+            hintEl: el.querySelector('.hint'),
+            cells: el.querySelectorAll('.units b'),
+            lastDays: -1
+          };
+        });
 
         (function tick() {
           var now = new Date();
-          var p = now < since
-            ? { y: 0, mo: 0, d: 0, h: 0, mi: 0, s: 0, ms: 0 }
-            : parts(since, now);
+          for (var i = 0; i < refs.length; i++) {
+            var r = refs[i];
+            var p = now < r.p.since
+              ? { y: 0, mo: 0, d: 0, h: 0, mi: 0, s: 0, ms: 0 }
+              : parts(r.p.since, now);
 
-          uY.textContent = String(p.y);
-          uMo.textContent = String(p.mo);
-          uD.textContent = String(p.d);
-          uH.textContent = pad(p.h, 2);
-          uMi.textContent = pad(p.mi, 2);
-          uS.textContent = pad(p.s, 2);
-          uMs.textContent = pad(p.ms, 3);
+            r.cells[0].textContent = String(p.y);
+            r.cells[1].textContent = String(p.mo);
+            r.cells[2].textContent = String(p.d);
+            r.cells[3].textContent = pad(p.h, 2);
+            r.cells[4].textContent = pad(p.mi, 2);
+            r.cells[5].textContent = pad(p.s, 2);
+            r.cells[6].textContent = pad(p.ms, 3);
 
-          /* 大号天数只在跨天时改，避免每帧都写 aria-live */
-          var n = Math.max(0, Math.floor((now - since) / 86400000));
-          if (n !== lastDays) {
-            lastDays = n;
-            daysEl.textContent = String(n);
-            hintEl.textContent = n === 0
-              ? '自 ' + fmt(since) + ' 起 · 第 1 天'
-              : '自 ' + fmt(since) + ' 起';
-            daysEl.closest('.days').setAttribute(
-              'aria-label', '已待业 ' + p.y + ' 年 ' + p.mo + ' 个月 ' + p.d + ' 天');
+            /* 大号天数只在跨天时改，避免每帧都写 aria-live */
+            var n = Math.max(0, Math.floor((now - r.p.since) / 86400000));
+            if (n !== r.lastDays) {
+              r.lastDays = n;
+              r.numEl.textContent = String(n);
+              r.hintEl.textContent = n === 0
+                ? '自 ' + fmt(r.p.since) + ' 起 · 第 1 天'
+                : '自 ' + fmt(r.p.since) + ' 起';
+              r.daysEl.setAttribute('aria-label',
+                r.p.name + ' 已待业 ' + p.y + ' 年 ' + p.mo + ' 个月 ' + p.d + ' 天');
+            }
           }
-
           requestAnimationFrame(tick);
         })();
       }
