@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GAP. — 个人状态面板</title>
+  <meta name="description" content="当前处于 GAP 状态。暂时没有工作，但系统运行正常。NO JOB. NO PANIC. JUST KEEP GOING.">
+
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fafaf9">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="GAP. — 个人状态面板">
+  <meta property="og:description" content="当前处于 GAP 状态。暂时没有工作，但系统运行正常。">
+  <meta property="og:url" content="https://nap.fs.kg/">
+  <meta name="twitter:card" content="summary">
+
+  <style>
+    :root {
+      /* ---- Palette (edit here to re-theme) ---- */
+      --paper:    #fafaf9;
+      --card:     #ffffff;
+      --ink:      #0f0f0e;
+      --ink-2:    #6b6b66;
+      --muted:    #74746c;
+      --line:     #e7e7e2;
+      --line-2:   #efefea;
+
+      --ok:       #0f7348;
+      --ok-bg:    #e9f7ef;
+      --ok-dot:   #2fa96b;
+
+      --shadow:   0 1px 2px rgba(15, 15, 14, .04),
+                  0 18px 40px -24px rgba(15, 15, 14, .18);
+
+      /* ---- Type ---- */
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+              "Helvetica Neue", "PingFang SC", "Hiragino Sans GB",
+              "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+              "Liberation Mono", monospace;
+
+      --space: clamp(1rem, 3vw, 2.5rem);
+    }
+
+    /* ---- Dark palette ---- */
+    [data-theme="dark"] {
+      --paper:  #0c0c0b;
+      --card:   #151514;
+      --ink:    #f2f2ee;
+      --ink-2:  #a3a39c;
+      --muted:  #8f8f87;
+      --line:   #2a2a27;
+      --line-2: #222220;
+
+      --ok:     #57d99b;
+      --ok-bg:  rgba(47, 169, 107, .14);
+      --ok-dot: #46c98c;
+
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5),
+                0 20px 44px -26px rgba(0, 0, 0, .9);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper:  #0c0c0b;
+        --card:   #151514;
+        --ink:    #f2f2ee;
+        --ink-2:  #a3a39c;
+        --muted:  #8f8f87;
+        --line:   #2a2a27;
+        --line-2: #222220;
+
+        --ok:     #57d99b;
+        --ok-bg:  rgba(47, 169, 107, .14);
+        --ok-dot: #46c98c;
+
+        --shadow: 0 1px 2px rgba(0, 0, 0, .5),
+                  0 20px 44px -26px rgba(0, 0, 0, .9);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      padding: var(--space);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      transition: background-color .45s ease, color .45s ease;
+    }
+
+    /* ============ Card ============ */
+    .card {
+      position: relative;
+      width: min(100%, 1040px);
+      padding: clamp(1.25rem, 2.8vw, 2rem) clamp(1.25rem, 3.4vw, 2.5rem)
+               clamp(.9rem, 1.6vw, 1.25rem);
+
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      transition: background-color .45s ease, border-color .45s ease,
+                  box-shadow .45s ease;
+    }
+
+    /* ============ Head ============ */
+    .head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.05rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mark {
+      font-family: var(--sans);
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -.015em;
+      line-height: 1;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: .66rem;
+      font-weight: 500;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    /* ============ Body ============ */
+    .body { padding-top: clamp(1.15rem, 2.4vw, 1.6rem); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .5em;
+      margin: 0;
+      padding: .34em .72em .34em .6em;
+
+      font-family: var(--mono);
+      font-size: .68rem;
+      font-weight: 600;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--ok);
+
+      background: var(--ok-bg);
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: .5em;
+      height: .5em;
+      border-radius: 50%;
+      background: var(--ok-dot);
+      box-shadow: 0 0 0 0 var(--ok-dot);
+      animation: ping 2.6s cubic-bezier(.4, 0, .2, 1) infinite;
+    }
+
+    @keyframes ping {
+      0%       { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok-dot) 55%, transparent); }
+      70%, 100%{ box-shadow: 0 0 0 .45em transparent; }
+    }
+
+    h1 {
+      margin: .6em 0 .45em;
+      font-size: clamp(1.65rem, 4.4vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -.028em;
+      line-height: 1.18;
+      text-wrap: balance;
+    }
+
+    .lede {
+      margin: 0;
+      font-size: clamp(1rem, 2.1vw, 1.18rem);
+      color: var(--ink-2);
+      letter-spacing: -.005em;
+    }
+
+    /* ============ Tracker ============ */
+    .tracker {
+      margin-top: clamp(1.15rem, 2.8vw, 1.4rem);
+      padding-top: clamp(.85rem, 2vw, 1.1rem);
+      border-top: 1px solid var(--line-2);
+    }
+
+    .label {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .days {
+      display: flex;
+      align-items: baseline;
+      gap: .32em;
+      margin: .18em 0 .1em;
+      font-weight: 700;
+      letter-spacing: -.03em;
+      line-height: 1.05;
+    }
+
+    .days .num {
+      font-family: var(--mono);
+      font-size: clamp(2rem, 5.2vw, 2.9rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .04em;
+    }
+
+    .days .unit {
+      font-family: var(--mono);
+      font-size: clamp(.85rem, 1.9vw, 1.05rem);
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .hint {
+      margin: 0;
+      font-size: .84rem;
+      color: var(--muted);
+    }
+
+    /* ============ Stat grid ============ */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(.75rem, 2vw, 1.05rem);
+      margin-top: clamp(1.4rem, 3.2vw, 2rem);
+    }
+
+    .stat {
+      padding: clamp(.85rem, 2vw, 1.05rem) clamp(.95rem, 2.4vw, 1.2rem);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      transition: border-color .25s ease, background-color .45s ease;
+    }
+    .stat:hover { border-color: color-mix(in srgb, var(--ink) 22%, var(--line)); }
+
+    .stat-label {
+      margin: 0;
+      font-size: .84rem;
+      color: var(--ink-2);
+      letter-spacing: .01em;
+    }
+
+    .stat-value {
+      margin: .1em 0 0;
+      font-size: clamp(1.02rem, 2.2vw, 1.16rem);
+      font-weight: 700;
+      letter-spacing: -.012em;
+    }
+
+    /* ============ Foot ============ */
+    .foot {
+      margin: clamp(1.15rem, 2.6vw, 1.5rem) 0 0;
+      font-family: var(--mono);
+      font-size: .68rem;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    /* ============ Entrance ============ */
+    .fade {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: rise .85s cubic-bezier(.22, 1, .36, 1) forwards;
+    }
+    .d1 { animation-delay: .02s; }
+    .d2 { animation-delay: .10s; }
+    .d3 { animation-delay: .18s; }
+    .d4 { animation-delay: .26s; }
+
+    @keyframes rise { to { opacity: 1; transform: none; } }
+
+    /* ============ Responsive ============ */
+    @media (max-width: 620px) {
+      .head { flex-direction: column; align-items: flex-start; gap: .45rem; }
+      .kicker { white-space: normal; line-height: 1.5; }
+      .grid { grid-template-columns: 1fr; }
+      .days .unit { font-size: .8rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade { opacity: 1; transform: none; animation: none; }
+      .dot { animation: none; }
+      body, .card, .stat { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <article class="card">
+    <header class="head">
+      <span class="mark">GAP.</span>
+      <span class="kicker">Personal Status Dashboard</span>
+    </header>
+
+    <div class="body">
+      <p class="pill fade d1"><span class="dot" aria-hidden="true"></span>Available for new opportunities</p>
+
+      <h1 class="fade d1">当前处于 GAP 状态。</h1>
+      <p class="lede fade d2">暂时没有工作，但系统运行正常。</p>
+
+      <section class="tracker fade d3" aria-labelledby="tracker-label">
+        <p class="label" id="tracker-label">Unemployment Tracker</p>
+        <p class="days" aria-live="polite">
+          <span class="num" id="days">---</span>
+          <span class="unit">Days</span>
+        </p>
+        <p class="hint" id="hint">GAP 计时器等待配置</p>
+      </section>
+
+      <div class="grid fade d4">
+        <div class="stat">
+          <p class="stat-label">工作状态</p>
+          <p class="stat-value">待业中</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label">系统状态</p>
+          <p class="stat-value">运行正常</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="foot fade d4">No job. No panic. Just keep going.</p>
+  </article>
+
+  <script>
+    (function () {
+      /* ---- GAP 计时器 ----------------------------------------------------
+         把 GAP_SINCE 设成开始待业的那天（本地时区，YYYY-MM-DD），计数器就会
+         自动算天数；留 null 则保持参考稿里的 "---" 与「等待配置」提示。
+         也可以不改代码，用 ?since=2026-10-01 临时覆盖。
+         ------------------------------------------------------------------ */
+      var GAP_SINCE = null;
+
+      var daysEl = document.getElementById('days');
+      var hintEl = document.getElementById('hint');
+
+      function parseISO(v) {
+        if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+        var p = v.split('-');
+        var d = new Date(+p[0], +p[1] - 1, +p[2]);
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      function today() {
+        var n = new Date();
+        return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+      }
+
+      function fmt(d) {
+        return d.getFullYear() + '.' +
+          String(d.getMonth() + 1).padStart(2, '0') + '.' +
+          String(d.getDate()).padStart(2, '0');
+      }
+
+      var q = new URLSearchParams(location.search).get('since');
+      var since = parseISO(q) || parseISO(GAP_SINCE);
+
+      if (since) {
+        var diff = Math.round((today() - since) / 86400000);
+        var n = Math.max(0, diff);
+
+        daysEl.textContent = String(n);
+        hintEl.textContent = n === 0
+          ? '自 ' + fmt(since) + ' 起 · 第 1 天'
+          : '自 ' + fmt(since) + ' 起';
+        daysEl.closest('.days').setAttribute(
+          'aria-label', '已待业 ' + n + ' 天');
+      }
+
+      /* ---- Keep the browser-chrome colour in sync with the theme ---- */
+      var meta = document.querySelector('meta[name="theme-color"]');
+      function isDark() {
+        var m = document.documentElement.getAttribute('data-theme');
+        if (m === 'dark') return true;
+        if (m === 'light') return false;
+        return window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+      function syncMeta() {
+        if (meta) meta.setAttribute('content', isDark() ? '#0c0c0b' : '#fafaf9');
+      }
+      syncMeta();
+      var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq) {
+        if (mq.addEventListener) mq.addEventListener('change', syncMeta);
+        else if (mq.addListener) mq.addListener(syncMeta);
+      }
+    })();
+  </script>
+</body>
+</html>
