@@ -412,6 +412,119 @@
       color: var(--ink-2);
     }
 
+    /* ---- 编辑入口 ---- */
+    .tracker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+
+    .edit-btn {
+      flex: none;
+      padding: .16rem .55rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--mono);
+      font-size: .64rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color .15s, border-color .15s, background .15s;
+    }
+    .edit-btn:hover { color: var(--ink); border-color: var(--ink-2); }
+    .edit-btn[aria-expanded="true"] {
+      color: var(--ink);
+      border-color: var(--ink-2);
+      background: var(--line-2);
+    }
+
+    /* ---- 编辑面板 ---- */
+    .editor {
+      margin-top: .75rem;
+      padding: .85rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+    .editor[hidden] { display: none; }
+
+    .editor-rows { display: grid; gap: .5rem; }
+
+    .editor-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 8.6rem 1.9rem;
+      gap: .45rem;
+      align-items: center;
+    }
+
+    .editor-row input {
+      width: 100%;
+      padding: .38rem .5rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: .84rem;
+      line-height: 1.3;
+    }
+    .editor-row input:focus {
+      outline: none;
+      border-color: var(--ok);
+      box-shadow: 0 0 0 3px var(--ok-bg);
+    }
+    .editor-row input[aria-invalid="true"] { border-color: #c45a3d; }
+    .editor-row input.f-date {
+      font-family: var(--mono);
+      font-size: .76rem;
+    }
+
+    .row-del {
+      width: 1.9rem;
+      height: 1.9rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: color .15s, border-color .15s;
+    }
+    .row-del:hover { color: #c45a3d; border-color: #c45a3d; }
+
+    .editor-foot {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      margin-top: .75rem;
+    }
+    .editor-foot .spacer { flex: 1; }
+
+    .btn {
+      padding: .34rem .72rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: .8rem;
+      cursor: pointer;
+      transition: color .15s, border-color .15s, opacity .15s;
+    }
+    .btn:hover { color: var(--ink); border-color: var(--ink-2); }
+    .btn.ghost { border-color: transparent; color: var(--muted); }
+    .btn.ghost:hover { border-color: var(--line); }
+    .btn.primary {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--card);
+    }
+    .btn.primary:hover { color: var(--card); opacity: .85; }
+
     /* ============ Stat grid ============ */
     .grid {
       display: grid;
@@ -604,8 +717,23 @@
       </div>
 
       <section class="tracker fade d3" aria-labelledby="tracker-label">
-        <p class="label" id="tracker-label">Unemployment Tracker</p>
+        <div class="tracker-head">
+          <p class="label" id="tracker-label">Unemployment Tracker</p>
+          <button class="edit-btn" id="edit-btn" type="button"
+                  aria-expanded="false" aria-controls="editor">编辑</button>
+        </div>
+
         <div class="people" id="people"></div>
+
+        <form class="editor" id="editor" hidden>
+          <div class="editor-rows" id="editor-rows"></div>
+          <div class="editor-foot">
+            <button class="btn ghost" type="button" id="add-row">+ 添加一位</button>
+            <span class="spacer"></span>
+            <button class="btn ghost" type="button" id="cancel-edit">取消</button>
+            <button class="btn primary" type="submit">保存</button>
+          </div>
+        </form>
       </section>
 
       <div class="grid fade d4">
@@ -625,16 +753,50 @@
 
   <script>
     (function () {
-      /* ---- GAP 计时器（支持多人）----------------------------------------
-         在 PEOPLE 数组里加人即可：名字 + 起始日（本地时区，YYYY-MM-DD）。
-         某人没有起始日、或数组为空，就保持参考稿的 "---" 与「等待配置」提示。
-         也可以用 ?since=2026-10-01 临时覆盖第一个人的起始日。
+      /* ---- GAP 计时器（支持多人 + 页面内编辑）----------------------------
+         数据存在 localStorage（键见 STORAGE_KEY），点标题右侧「编辑」即可
+         增删姓名与起始日（本地时区，YYYY-MM-DD）。首次访问用 DEFAULTS。
+         某人没有起始日、或列表为空，就保持参考稿的 "---" 与「等待配置」提示。
+         也可以用 ?since=2026-10-01 临时覆盖第一个人的起始日（不写回存储）。
          ------------------------------------------------------------------ */
-      var PEOPLE = [
+      var STORAGE_KEY = 'nap.tracker.people.v1';
+      var DEFAULTS = [
         { name: '我', since: '2025-01-08' },
-        // 取消下面这行的注释，就能增加第二个待业的人：
         { name: '她', since: '2026-11-02' },
       ];
+
+      function normPeople(raw) {
+        if (!Array.isArray(raw)) return null;
+        var out = [];
+        for (var i = 0; i < raw.length; i++) {
+          var it = raw[i];
+          if (!it || typeof it !== 'object') continue;
+          var name = typeof it.name === 'string' ? it.name.trim() : '';
+          if (!name) continue;
+          var since = typeof it.since === 'string' ? it.since.trim() : '';
+          out.push({
+            name: name,
+            since: /^\d{4}-\d{2}-\d{2}$/.test(since) ? since : ''
+          });
+        }
+        return out;
+      }
+
+      function loadPeople() {
+        try {
+          var saved = normPeople(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+          if (saved) return saved;
+        } catch (e) { /* 存储不可用或内容损坏时回退到默认值 */ }
+        return DEFAULTS.map(function (p) {
+          return { name: p.name, since: p.since };
+        });
+      }
+
+      function savePeople(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) { /* 隐私模式可能不可写，忽略 */ }
+      }
 
       function parseISO(v) {
         if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
@@ -677,15 +839,22 @@
 
       /* ---- 渲染多人 + 统一计时循环 ---- */
       var peopleEl = document.getElementById('people');
+      var editorEl = document.getElementById('editor');
+      var rowsEl = document.getElementById('editor-rows');
+      var editBtn = document.getElementById('edit-btn');
 
-      var qSince = new URLSearchParams(location.search).get('since');
-      if (qSince && PEOPLE.length) PEOPLE[0].since = qSince;
+      var people = loadPeople();
+      var qSince = parseISO(new URLSearchParams(location.search).get('since'));
+      var refs = [];
+      var ticking = false;
 
-      var list = PEOPLE
-        .map(function (p) {
+      function displayList() {
+        var mapped = people.map(function (p) {
           return { name: p.name || '某人', since: parseISO(p.since) };
-        })
-        .filter(function (p) { return p.since; });
+        });
+        if (qSince && mapped.length) mapped[0].since = qSince;
+        return mapped.filter(function (p) { return p.since; });
+      }
 
       function unitCells() {
         return ['年', '月', '天', '时', '分', '秒', '毫秒'].map(function (l) {
@@ -706,13 +875,51 @@
         return el;
       }
 
-      if (list.length === 0) {
-        peopleEl.innerHTML =
-          '<p class="days" aria-live="polite">' +
-            '<span class="num">---</span><span class="unit">Days</span></p>' +
-          '<p class="hint">GAP 计时器等待配置</p>';
-      } else {
-        var refs = list.map(function (p) {
+      function tick() {
+        var now = new Date();
+        for (var i = 0; i < refs.length; i++) {
+          var r = refs[i];
+          var p = now < r.p.since
+            ? { y: 0, mo: 0, d: 0, h: 0, mi: 0, s: 0, ms: 0 }
+            : parts(r.p.since, now);
+
+          r.cells[0].textContent = String(p.y);
+          r.cells[1].textContent = String(p.mo);
+          r.cells[2].textContent = String(p.d);
+          r.cells[3].textContent = pad(p.h, 2);
+          r.cells[4].textContent = pad(p.mi, 2);
+          r.cells[5].textContent = pad(p.s, 2);
+          r.cells[6].textContent = pad(p.ms, 3);
+
+          /* 大号天数只在跨天时改，避免每帧都写 aria-live */
+          var n = Math.max(0, Math.floor((now - r.p.since) / 86400000));
+          if (n !== r.lastDays) {
+            r.lastDays = n;
+            r.numEl.textContent = String(n);
+            r.hintEl.textContent = n === 0
+              ? '自 ' + fmt(r.p.since) + ' 起 · 第 1 天'
+              : '自 ' + fmt(r.p.since) + ' 起';
+            r.daysEl.setAttribute('aria-label',
+              r.p.name + ' 已待业 ' + p.y + ' 年 ' + p.mo + ' 个月 ' + p.d + ' 天');
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function render() {
+        var list = displayList();
+        refs = [];
+        peopleEl.innerHTML = '';
+
+        if (list.length === 0) {
+          peopleEl.innerHTML =
+            '<p class="days" aria-live="polite">' +
+              '<span class="num">---</span><span class="unit">Days</span></p>' +
+            '<p class="hint">GAP 计时器等待配置</p>';
+          return;
+        }
+
+        refs = list.map(function (p) {
           var el = buildPerson(p);
           peopleEl.appendChild(el);
           el.querySelector('.units').hidden = false;
@@ -726,37 +933,118 @@
           };
         });
 
-        (function tick() {
-          var now = new Date();
-          for (var i = 0; i < refs.length; i++) {
-            var r = refs[i];
-            var p = now < r.p.since
-              ? { y: 0, mo: 0, d: 0, h: 0, mi: 0, s: 0, ms: 0 }
-              : parts(r.p.since, now);
-
-            r.cells[0].textContent = String(p.y);
-            r.cells[1].textContent = String(p.mo);
-            r.cells[2].textContent = String(p.d);
-            r.cells[3].textContent = pad(p.h, 2);
-            r.cells[4].textContent = pad(p.mi, 2);
-            r.cells[5].textContent = pad(p.s, 2);
-            r.cells[6].textContent = pad(p.ms, 3);
-
-            /* 大号天数只在跨天时改，避免每帧都写 aria-live */
-            var n = Math.max(0, Math.floor((now - r.p.since) / 86400000));
-            if (n !== r.lastDays) {
-              r.lastDays = n;
-              r.numEl.textContent = String(n);
-              r.hintEl.textContent = n === 0
-                ? '自 ' + fmt(r.p.since) + ' 起 · 第 1 天'
-                : '自 ' + fmt(r.p.since) + ' 起';
-              r.daysEl.setAttribute('aria-label',
-                r.p.name + ' 已待业 ' + p.y + ' 年 ' + p.mo + ' 个月 ' + p.d + ' 天');
-            }
-          }
+        if (!ticking) {
+          ticking = true;
           requestAnimationFrame(tick);
-        })();
+        }
       }
+
+      /* ---- 编辑面板 ---------------------------------------------------- */
+      function makeRow(p) {
+        var row = document.createElement('div');
+        row.className = 'editor-row';
+
+        var name = document.createElement('input');
+        name.type = 'text';
+        name.className = 'f-name';
+        name.placeholder = '姓名';
+        name.value = p && p.name ? p.name : '';
+        name.autocomplete = 'off';
+        name.spellcheck = false;
+        name.setAttribute('aria-label', '姓名');
+
+        var date = document.createElement('input');
+        date.type = 'date';
+        date.className = 'f-date';
+        date.value = p && p.since ? p.since : '';
+        date.setAttribute('aria-label', '起始日');
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'row-del';
+        del.textContent = '×';
+        del.setAttribute('aria-label', '删除这一行');
+        del.addEventListener('click', function () {
+          row.remove();
+        });
+
+        row.appendChild(name);
+        row.appendChild(date);
+        row.appendChild(del);
+        return row;
+      }
+
+      function fillEditor() {
+        rowsEl.innerHTML = '';
+        if (people.length === 0) {
+          rowsEl.appendChild(makeRow(null));
+          return;
+        }
+        for (var i = 0; i < people.length; i++) {
+          rowsEl.appendChild(makeRow(people[i]));
+        }
+      }
+
+      function setEditorOpen(open) {
+        if (open) fillEditor();
+        editorEl.hidden = !open;
+        editBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        editBtn.textContent = open ? '收起' : '编辑';
+        if (open) {
+          var first = rowsEl.querySelector('.f-name');
+          if (first) first.focus();
+        }
+      }
+
+      editBtn.addEventListener('click', function () {
+        setEditorOpen(editorEl.hidden);
+      });
+
+      document.getElementById('add-row').addEventListener('click', function () {
+        var row = makeRow(null);
+        rowsEl.appendChild(row);
+        row.querySelector('.f-name').focus();
+      });
+
+      document.getElementById('cancel-edit').addEventListener('click', function () {
+        setEditorOpen(false);
+      });
+
+      editorEl.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var rows = rowsEl.querySelectorAll('.editor-row');
+        var next = [];
+        var bad = null;
+
+        for (var i = 0; i < rows.length; i++) {
+          var nameEl = rows[i].querySelector('.f-name');
+          var dateEl = rows[i].querySelector('.f-date');
+          var name = nameEl.value.trim();
+          var since = dateEl.value.trim();
+
+          if (!name) continue;
+          if (!parseISO(since)) {
+            dateEl.setAttribute('aria-invalid', 'true');
+            if (!bad) bad = dateEl;
+            continue;
+          }
+          dateEl.removeAttribute('aria-invalid');
+          next.push({ name: name, since: since });
+        }
+
+        if (bad) {
+          bad.focus();
+          return;
+        }
+
+        people = next;
+        savePeople(people);
+        render();
+        setEditorOpen(false);
+      });
+
+      render();
 
       /* ---- Keep the browser-chrome colour in sync with the theme ---- */
       var meta = document.querySelector('meta[name="theme-color"]');
