@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>MIXUE. — Your SSH Gateway</title>
+    <meta
+      name="description"
+      content="A lightweight gateway to CloudSSH and SSHTerm. Connect to your remote world."
+    />
+    <meta
+      name="keywords"
+      content="MIXUE, SSH gateway, CloudSSH, SSHTerm, web ssh, remote terminal, ssh cheatsheet"
+    />
+    <meta name="robots" content="index,follow" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#080B08" />
+    <link rel="canonical" href="https://mixue.devs.surf/" />
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="apple-touch-icon" href="assets/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MIXUE." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="MIXUE. — Your SSH Gateway" />
+    <meta
+      property="og:description"
+      content="A lightweight gateway to CloudSSH and SSHTerm. Connect to your remote world."
+    />
+    <meta property="og:url" content="https://mixue.devs.surf/" />
+    <meta property="og:image" content="https://mixue.devs.surf/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MIXUE. — Your SSH Gateway terminal preview" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MIXUE. — Your SSH Gateway" />
+    <meta
+      name="twitter:description"
+      content="A lightweight gateway to CloudSSH and SSHTerm. Connect to your remote world."
+    />
+    <meta name="twitter:image" content="https://mixue.devs.surf/assets/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "MIXUE.",
+        "alternateName": "Your SSH Gateway",
+        "url": "https://mixue.devs.surf/",
+        "description": "A lightweight gateway to CloudSSH and SSHTerm. Connect to your remote world.",
+        "inLanguage": "en"
+      }
+    </script>
+
+    <!--
+      同一份静态站点挂在两个域名上，按访问域名切换「站点名称」与绝对地址：
+        mixue.devs.surf  → MIXUE.
+        luckin.devs.surf → LUCKIN.
+      命中的域名会各自 self-canonical（canonical / og:url / 分享图跟着当前域名走）；
+      无 JS、localhost、file:// 或未知域名时，保持 HTML 里写死的 MIXUE. 默认值。
+      改名字只改下面的 BRANDS；正文里的名称由 js/main.js 读 window.SITE_BRAND 填充，
+      占位元素统一用 data-brand="name | slug | prompt"。
+    -->
+    <script>
+      (function () {
+        var BRANDS = {
+          'mixue.devs.surf': { name: 'MIXUE.', slug: 'mixue', image: '/assets/og-image.png' },
+          'luckin.devs.surf': {
+            name: 'LUCKIN.',
+            slug: 'luckin',
+            image: '/assets/og-image-luckin.png',
+          },
+        }
+
+        var host = window.location.hostname
+        var brand = BRANDS[host]
+        if (!brand) return
+
+        var origin = window.location.protocol + '//' + host
+        var title = brand.name + ' — Your SSH Gateway'
+
+        function set(selector, attr, value) {
+          var el = document.querySelector(selector)
+          if (el) el.setAttribute(attr, value)
+        }
+
+        /* 地址：两个入口各自 canonical，分享图跟着域名走 */
+        set('link[rel="canonical"]', 'href', origin + '/')
+        set('meta[property="og:url"]', 'content', origin + '/')
+        set('meta[property="og:image"]', 'content', origin + brand.image)
+        set('meta[name="twitter:image"]', 'content', origin + brand.image)
+
+        /* 名称：标签页标题与分享卡片 */
+        document.title = title
+        set('meta[property="og:site_name"]', 'content', brand.name)
+        set('meta[property="og:title"]', 'content', title)
+        set('meta[name="twitter:title"]', 'content', title)
+        set('meta[property="og:image:alt"]', 'content', title + ' terminal preview')
+
+        var ld = document.querySelector('script[type="application/ld+json"]')
+        if (ld) {
+          try {
+            var data = JSON.parse(ld.textContent)
+            data.name = brand.name
+            data.url = origin + '/'
+            ld.textContent = JSON.stringify(data)
+          } catch (error) {
+            /* 结构化数据解析失败就保留默认值 */
+          }
+        }
+
+        /* 交给 js/main.js 填充正文占位 */
+        window.SITE_BRAND = brand
+      })()
+    </script>
+
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <!-- CRT 覆盖层：扫描线 / 噪点 / 暗角 -->
+    <div class="crt" aria-hidden="true">
+      <div class="crt__scanlines"></div>
+      <div class="crt__noise"></div>
+      <div class="crt__vignette"></div>
+    </div>
+
+    <a class="skip" href="#main">SKIP TO CONTENT</a>
+
+    <!-- ============ Navbar ============ -->
+    <header class="nav">
+      <div class="container nav__inner">
+        <a class="brand" href="#home" aria-label="Back to top">
+          <span data-brand="name">MIXUE.</span>
+          <span class="brand__cursor" aria-hidden="true"></span>
+        </a>
+
+        <div class="nav__right">
+          <span class="chip chip--ready">
+            <span class="chip__dot" aria-hidden="true"></span>
+            SYSTEM READY
+          </span>
+
+          <nav class="nav__links" aria-label="Primary">
+            <a class="nav__link" href="#home" data-nav-link="home">HOME</a>
+            <a class="nav__link" href="#services" data-nav-link="services">SERVICES</a>
+            <a class="nav__link" href="#commands" data-nav-link="commands">COMMANDS</a>
+            <a class="nav__link" href="#about" data-nav-link="about">ABOUT</a>
+          </nav>
+
+          <button
+            class="nav__toggle"
+            type="button"
+            id="nav-toggle"
+            aria-expanded="false"
+            aria-controls="nav-menu"
+            aria-label="Open navigation"
+          >
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="nav__menu" id="nav-menu" data-open="false">
+        <ul aria-label="Primary mobile">
+          <li><a class="nav__link" href="#home" data-nav-link="home">HOME</a></li>
+          <li><a class="nav__link" href="#services" data-nav-link="services">SERVICES</a></li>
+          <li><a class="nav__link" href="#commands" data-nav-link="commands">COMMANDS</a></li>
+          <li><a class="nav__link" href="#about" data-nav-link="about">ABOUT</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <div class="shell">
+      <main id="main" tabindex="-1">
+        <!-- ============ Hero ============ -->
+        <section class="container hero" id="home">
+          <div class="hero__eyebrow">
+            <span class="chip chip--ready">
+              <span class="chip__dot" aria-hidden="true"></span>
+              SYSTEM READY
+            </span>
+            <span>SSH SERVICE GATEWAY</span>
+          </div>
+
+          <div class="hero__grid">
+            <div>
+              <h1 class="hero__title fade-up d1">YOUR <em>SSH</em> GATEWAY.</h1>
+              <p class="hero__sub fade-up d2">Connect to your servers. Anywhere.</p>
+
+              <p class="hero__lines fade-up d2">
+                A simple gateway to your remote world. <strong>Two services</strong>, one entry
+                point.
+              </p>
+
+              <div class="hero__cta fade-up d3">
+                <a class="btn" href="#services">[ ENTER GATEWAY ]</a>
+                <a class="btn btn--ghost" href="#commands">CHEATSHEET</a>
+              </div>
+            </div>
+
+            <div class="win fade-up" aria-hidden="true">
+              <div class="win__bar">
+                <span class="win__dots"><i></i><i></i><i></i></span>
+                <span class="win__title">root@<span data-brand="slug">mixue</span> — ./welcome.sh</span>
+                <span class="win__bar-end">
+                  <span class="chip chip--ready" id="hero-state">
+                    <span class="chip__dot"></span>
+                    READY
+                  </span>
+                </span>
+              </div>
+
+              <div class="term">
+                <div class="term__line">
+                  <span class="term__prompt"
+                    >root@<span data-brand="slug">mixue</span>:<b>~</b>#</span
+                  >
+                  <span class="term__cmd"
+                    ><span id="hero-typed">./welcome.sh</span
+                    ><span class="term__caret" id="hero-caret"></span
+                  ></span>
+                </div>
+
+                <div id="hero-out">
+                  <div class="term__line term__out"><span>Initializing MIXUE gateway...</span></div>
+                  <div class="term__line term__out"><span>Loading SSH services...</span></div>
+                  <div class="term__line term__out">
+                    <span>Checking portal configuration...</span>
+                  </div>
+                  <div class="term__line term__ok"><span>System ready.</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="sr-only">
+            Terminal preview: initializing MIXUE gateway, loading SSH services, checking portal
+            configuration — system ready.
+          </p>
+        </section>
+
+        <!-- ============ Services ============ -->
+        <section class="sec" id="services">
+          <div class="container">
+            <div class="sec__head">
+              <h2 class="sec__title">Available Services</h2>
+              <span class="sec__note">02 ENDPOINTS · OPENS IN A NEW TAB</span>
+            </div>
+
+            <div class="services">
+              <!-- 01 -->
+              <article class="card win">
+                <div class="win__bar">
+                  <span class="win__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win__title">[01] cloudssh</span>
+                  <span class="win__bar-end">
+                    <span class="chip">STATUS UNKNOWN</span>
+                  </span>
+                </div>
+
+                <div class="card__body">
+                  <h3 class="card__name">CloudSSH</h3>
+                  <p class="card__desc">Cloud-based SSH access.</p>
+                  <p class="card__desc">Access your remote servers through CloudSSH.</p>
+                  <p class="card__zh">通过云端入口访问远程 SSH 服务。</p>
+
+                  <div class="card__foot">
+                    <span class="card__host">cloudssh.kuochiang.cc</span>
+                    <a
+                      class="btn"
+                      href="https://cloudssh.kuochiang.cc/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Open CloudSSH in a new tab"
+                      >[ OPEN CLOUDSSH → ]</a
+                    >
+                  </div>
+                </div>
+              </article>
+
+              <!-- 02 -->
+              <article class="card win">
+                <div class="win__bar">
+                  <span class="win__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win__title">[02] sshterm</span>
+                  <span class="win__bar-end">
+                    <span class="chip">STATUS UNKNOWN</span>
+                  </span>
+                </div>
+
+                <div class="card__body">
+                  <h3 class="card__name">SSHTerm</h3>
+                  <p class="card__desc">Web-based SSH terminal.</p>
+                  <p class="card__desc">Connect to your servers with SSHTerm.</p>
+                  <p class="card__zh">通过浏览器访问 Web SSH 终端。</p>
+
+                  <div class="card__foot">
+                    <span class="card__host">ternssh.kuochiang.cc</span>
+                    <a
+                      class="btn"
+                      href="https://ternssh.kuochiang.cc/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Open SSHTerm in a new tab"
+                      >[ OPEN SSHTERM → ]</a
+                    >
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ System Information ============ -->
+        <section class="sec" id="system">
+          <div class="container">
+            <div class="sec__head">
+              <h2 class="sec__title">System Information</h2>
+              <span class="sec__note">STATIC CONFIG · NO MONITORING</span>
+            </div>
+
+            <div class="sys">
+              <div class="sys__row">
+                <span class="sys__k">GATEWAY NAME</span
+                ><span class="sys__v" data-brand="name">MIXUE.</span>
+              </div>
+              <div class="sys__row">
+                <span class="sys__k">GATEWAY VERSION</span><span class="sys__v">1.0.0</span>
+              </div>
+              <div class="sys__row">
+                <span class="sys__k">AVAILABLE SERVICES</span><span class="sys__v">2</span>
+              </div>
+              <div class="sys__row">
+                <span class="sys__k">PLATFORM</span><span class="sys__v">WEB</span>
+              </div>
+              <div class="sys__row">
+                <span class="sys__k">ACCESS MODE</span
+                ><span class="sys__v">EXTERNAL LINK</span>
+              </div>
+              <div class="sys__row">
+                <span class="sys__k">PORTAL STATUS</span
+                ><span class="sys__v sys__v--ready">READY</span>
+              </div>
+            </div>
+
+            <p class="note">
+              <span>
+                <b>NOTE</b> · PORTAL STATUS: READY only means the MIXUE. gateway itself is serving
+                this page.
+              </span>
+              <span>
+                CloudSSH and SSHTerm run independently and expose no status feed here, so they stay
+                <b>STATUS UNKNOWN</b>.
+              </span>
+            </p>
+          </div>
+        </section>
+
+        <!-- ============ Simulated console ============ -->
+        <section class="sec" id="console">
+          <div class="container">
+            <div class="sec__head">
+              <h2 class="sec__title">Terminal Console</h2>
+              <span class="sec__note">SIMULATED · NEVER EXECUTES ANYTHING</span>
+            </div>
+
+            <div class="console" id="console-panel">
+              <div
+                class="console__out"
+                id="console-out"
+                role="log"
+                aria-live="polite"
+                aria-label="Simulated terminal output"
+              >
+                <div class="console__line console__line--ok">
+                  <span
+                    ><span data-brand="name">MIXUE.</span> simulated console v1.0.0 — no shell, no
+                    server, no credentials.</span
+                  >
+                </div>
+                <div class="console__line console__line--dim">
+                  <span>Type "help" to list commands.</span>
+                </div>
+              </div>
+
+              <form class="console__form" id="console-form">
+                <span class="console__prompt" aria-hidden="true" data-brand="prompt"
+                  >guest@mixue:~$</span
+                >
+                <label class="sr-only" for="console-input">Terminal command input</label>
+                <input
+                  class="console__input"
+                  id="console-input"
+                  type="text"
+                  name="command"
+                  placeholder="type a command…"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="send"
+                />
+                <button class="btn btn--ghost" type="submit">RUN</button>
+              </form>
+            </div>
+
+            <p class="console__hint">
+              <span><b>ENTER</b> RUN</span>
+              <span><b>↑ / ↓</b> HISTORY</span>
+              <span><b>CTRL + L</b> CLEAR</span>
+              <span><b>HELP</b> ALL COMMANDS</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- ============ Cheatsheet ============ -->
+        <section class="sec" id="commands">
+          <div class="container">
+            <div class="sec__head">
+              <h2 class="sec__title">Command Cheatsheet</h2>
+              <span class="sec__note">COPY ONLY · NOTHING RUNS HERE</span>
+            </div>
+
+            <div class="cmds" id="cmds">
+              <div class="cmd">
+                <code class="cmd__code">ssh user@host</code>
+                <p class="cmd__desc">用默认端口 22 登录远程主机</p>
+                <button
+                  class="btn btn--ghost cmd__copy"
+                  type="button"
+                  data-copy="ssh user@host"
+                  aria-label="Copy command: ssh user@host"
+                >
+                  COPY
+                </button>
+              </div>
+
+              <div class="cmd">
+                <code class="cmd__code">ssh -p 2222 user@host</code>
+                <p class="cmd__desc">指定端口 2222 登录</p>
+                <button
+                  class="btn btn--ghost cmd__copy"
+                  type="button"
+                  data-copy="ssh -p 2222 user@host"
+                  aria-label="Copy command: ssh -p 2222 user@host"
+                >
+                  COPY
+                </button>
+              </div>
+
+              <div class="cmd">
+                <code class="cmd__code">scp file.txt user@host:/path/</code>
+                <p class="cmd__desc">把本地文件复制到远程目录</p>
+                <button
+                  class="btn btn--ghost cmd__copy"
+                  type="button"
+                  data-copy="scp file.txt user@host:/path/"
+                  aria-label="Copy command: scp file.txt user@host:/path/"
+                >
+                  COPY
+                </button>
+              </div>
+
+              <div class="cmd">
+                <code class="cmd__code">ssh-keygen -t ed25519</code>
+                <p class="cmd__desc">生成 Ed25519 密钥对</p>
+                <button
+                  class="btn btn--ghost cmd__copy"
+                  type="button"
+                  data-copy="ssh-keygen -t ed25519"
+                  aria-label="Copy command: ssh-keygen -t ed25519"
+                >
+                  COPY
+                </button>
+              </div>
+
+              <div class="cmd">
+                <code class="cmd__code">chmod 600 ~/.ssh/id_ed25519</code>
+                <p class="cmd__desc">收紧私钥权限，仅本人可读写</p>
+                <button
+                  class="btn btn--ghost cmd__copy"
+                  type="button"
+                  data-copy="chmod 600 ~/.ssh/id_ed25519"
+                  aria-label="Copy command: chmod 600 ~/.ssh/id_ed25519"
+                >
+                  COPY
+                </button>
+              </div>
+
+              <div class="cmd">
+                <code class="cmd__code">systemctl status ssh</code>
+                <p class="cmd__desc">查看 sshd 服务运行状态</p>
+                <button
+                  class="btn btn--ghost cmd__copy"
+                  type="button"
+                  data-copy="systemctl status ssh"
+                  aria-label="Copy command: systemctl status ssh"
+                >
+                  COPY
+                </button>
+              </div>
+
+              <div class="cmd">
+                <code class="cmd__code">journalctl -u ssh -f</code>
+                <p class="cmd__desc">实时跟踪 sshd 日志</p>
+                <button
+                  class="btn btn--ghost cmd__copy"
+                  type="button"
+                  data-copy="journalctl -u ssh -f"
+                  aria-label="Copy command: journalctl -u ssh -f"
+                >
+                  COPY
+                </button>
+              </div>
+            </div>
+
+            <p class="note">
+              <span><b>TIP</b> · 命令只复制，不会在这里执行；粘贴到你自己的终端里运行。</span>
+              <span>长命令可左右滑动查看。</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- ============ About ============ -->
+        <section class="sec" id="about">
+          <div class="container">
+            <div class="sec__head">
+              <h2 class="sec__title">About This Gateway</h2>
+              <span class="sec__note">v1.0.0</span>
+            </div>
+
+            <div class="about">
+              <div>
+                <p class="about__text">
+                  <span data-brand="name">MIXUE.</span> is a lightweight gateway for accessing
+                  remote terminal services.
+                </p>
+                <p class="about__text">
+                  它不代理、不中转、不存储任何凭据：点击进入的 CloudSSH 与 SSHTerm 各自独立运行，<span
+                    data-brand="name"
+                    >MIXUE.</span
+                  >
+                  只负责把入口放在同一个地方。
+                </p>
+                <p class="about__mantra">
+                  One place.<br />
+                  Two SSH services.<br />
+                  Your remote world.
+                </p>
+              </div>
+
+              <div class="win">
+                <div class="win__bar">
+                  <span class="win__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win__title"
+                    >cat /etc/<span data-brand="slug">mixue</span>.conf</span
+                  >
+                </div>
+                <div class="term" aria-hidden="true">
+                  <div class="term__line term__out"><span># gateway</span></div>
+                  <div class="term__line term__out"><span>mode = external-link</span></div>
+                  <div class="term__line term__out"><span>proxy = none</span></div>
+                  <div class="term__line term__out"><span>credentials = never-stored</span></div>
+                  <div class="term__line term__out"><span>services = cloudssh, sshterm</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ============ Footer ============ -->
+      <footer class="foot">
+        <div class="container foot__inner">
+          <p class="foot__brand">
+            <span data-brand="name">MIXUE.</span>
+            <span class="foot__tag">— YOUR SSH GATEWAY.</span>
+          </p>
+
+          <div class="foot__meta">
+            <span>Built for remote access.</span>
+            <span>© <span id="year">2026</span> <span data-brand="name">MIXUE.</span></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/main.js" defer></script>
+  </body>
+</html>
