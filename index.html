@@ -11,22 +11,42 @@
 <script>
   /* 域名决定“两种生活”：on.fj.kg = 上班，off.fs.kg = 下班；其余（本地预览等）默认上班。
      早应用，避免首帧主题色闪一下。 */
+  var __h = (location.hostname || '').toLowerCase();
+  /* 本地测试：?host=off.fs.kg / ?host=on.fj.kg 覆盖真实域名 */
   try {
-    var __h = (location.hostname || '').toLowerCase();
-    /* 本地测试：?host=off.fs.kg / ?host=on.fj.kg 覆盖真实域名 */
-    var __over = '';
-    try { __over = new URLSearchParams(location.search).get('host') || ''; } catch (e2) {}
+    var __over = new URLSearchParams(location.search).get('host') || '';
     if (__over) __h = __over.toLowerCase();
-    document.documentElement.setAttribute('data-mode', __h.indexOf('off.fs') >= 0 ? 'off' : 'work');
-  } catch (e) {}
+  } catch (e2) {}
+  var __mode = __h.indexOf('off.fs') >= 0 ? 'off' : 'work';
+  document.documentElement.setAttribute('data-mode', __mode);
+
   /* 主题早应用：选了 日间/夜间 时避免首帧白闪（localStorage 被禁用时静默忽略） */
-  try {
-    var __t = localStorage.getItem('timer.theme');
-    if (__t === 'light' || __t === 'dark') document.documentElement.setAttribute('data-theme', __t);
-  } catch (e) {}
+  var __t = null;
+  try { __t = localStorage.getItem('timer.theme'); } catch (e) {}
+  if (__t === 'light' || __t === 'dark') document.documentElement.setAttribute('data-theme', __t);
+
+  /* 强调色早应用：在 body 解析前就把“两种生活”的强调色写上行内，
+     消除 off 域名首帧仍是默认橙色的一闪 */
+  (function () {
+    var __dark;
+    if (__t === 'dark') __dark = true;
+    else if (__t === 'light') __dark = false;
+    else { try { __dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e3) { __dark = false; } }
+    var __acc = {
+      work: { light: { money:'#c2410c', bar:'#1f4fd8', glow:'rgba(31,79,216,.10)' },
+              dark:  { money:'#f5783a', bar:'#5b8cff', glow:'rgba(91,140,255,.12)' } },
+      off:  { light: { money:'#1f9e8a', bar:'#2bb673', glow:'rgba(43,182,115,.12)' },
+              dark:  { money:'#34d399', bar:'#2bb673', glow:'rgba(43,182,115,.16)' } }
+    };
+    var __pal = (__acc[__mode] && __acc[__mode][__dark ? 'dark' : 'light']) || {};
+    var __s = document.documentElement.style;
+    if (__pal.money) __s.setProperty('--money', __pal.money);
+    if (__pal.bar)   __s.setProperty('--bar', __pal.bar);
+    if (__pal.glow)  __s.setProperty('--bg-glow', __pal.glow);
+  })();
 </script>
-<link rel="icon" id="favicon" href="assets/on/favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" id="faviconApple" href="assets/on/favicon.svg">
+<link rel="icon" id="favicon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" id="faviconApple" href="assets/favicon.svg">
 
 <style>
   :root {
@@ -153,10 +173,17 @@
     place-items: center;
     width: 1.5rem;
     height: 1.5rem;
+    padding: 0;
+    border: 0;
     border-radius: 7px;
     background: var(--btn);
     color: var(--btn-ink);
+    cursor: pointer;
+    transition: background-color .18s, transform .12s;
   }
+  .bar__icon:hover { background: var(--line-2); }
+  .bar__icon:active { transform: scale(.94); }
+  .bar__icon:focus-visible { outline: 2px solid var(--bar); outline-offset: 2px; }
   .bar__icon svg {
     width: 14px; height: 14px;
     fill: none; stroke: currentColor; stroke-width: 1.9;
@@ -235,6 +262,11 @@
   /* ---- 主体 ---- */
   .body { padding: 1rem .95rem 1.35rem; }
 
+  /* 超窄屏（小手机）：收窄左右内边距，给金额数字多留余地，避免贴边溢出 */
+  @media (max-width: 360px) {
+    .body { padding-left: .78rem; padding-right: .78rem; }
+  }
+
   .clock {
     font-family: var(--mono);
     font-size: .76rem;
@@ -273,7 +305,7 @@
 
   .money {
     font-family: var(--mono);
-    font-size: clamp(2.05rem, 9.5vw, 2.6rem);
+    font-size: clamp(1.6rem, 8.8vw, 2.6rem);
     font-weight: 600;
     letter-spacing: -.025em;
     line-height: 1.06;
@@ -725,9 +757,9 @@
 <body>
   <main class="app">
     <div class="bar">
-      <span class="bar__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><rect x="2.6" y="7.2" width="18.8" height="12.6" rx="2.6"/><path d="M8.8 7.2V5.6a1.6 1.6 0 0 1 1.6-1.6h3.2a1.6 1.6 0 0 1 1.6 1.6v1.6"/><path d="M2.6 12.8h18.8"/></svg>
-      </span>
+      <button type="button" id="lifeSwitch" class="bar__icon" title="切换生活">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.4V13l3 1.8M9 3.4h6"/></svg>
+      </button>
       <span class="bar__title" id="barTitle">上班计时器</span>
 
       <div class="bar__tools">
@@ -1127,7 +1159,8 @@
     confetti: $('confetti'),
     barTitle: $('barTitle'),
     earnedLabel: $('earnedLabel'),
-    slogan: $('slogan')
+    slogan: $('slogan'),
+    lifeSwitch: $('lifeSwitch')
   };
 
   /* 动效状态：B 金额进位脉冲、D 目标达成庆祝 */
@@ -1488,7 +1521,7 @@
       cdOver:    function (s) { return '已经到点啦，磨蹭了 <b>' + s + '</b>'; },
       cdDone:    '已打卡下班，去享受生活。',
       cdRest:    '今天不上班，彻底放松。',
-      punch: { done: '撤回打卡', working: '提前溜了', before: '假装开工', rest: '今天也休假', other: '提前溜了' }
+      punch: { done: '撤回打卡', working: '提前溜了', before: '假装开工', rest: '今天也休假', other: '溜了溜了' }
     }
   };
 
@@ -1554,13 +1587,34 @@
     if (el.barTitle) el.barTitle.textContent = MT.bar;
     if (el.earnedLabel) el.earnedLabel.textContent = MT.earned;
     if (el.slogan) el.slogan.innerHTML = MT.slogan;
-    /* 标签图标也随生活切换：上班钟表 / 下班月亮 */
-    var icon = MODE === 'off' ? 'assets/off/favicon.svg' : 'assets/on/favicon.svg';
-    var fi = document.getElementById('favicon');
-    var fa = document.getElementById('faviconApple');
-    if (fi) fi.href = icon;
-    if (fa) fa.href = icon;
+    /* 左上角图标固定为钟表（不再随模式切换）；仅更新无障碍标注指向目标生活 */
+    if (el.lifeSwitch) {
+      var tgt = MODE === 'off' ? 'work' : 'off';
+      var tgtLabel = tgt === 'off' ? '下班生活（off.fs.kg）' : '上班生活（on.fj.kg）';
+      el.lifeSwitch.setAttribute('aria-label', '切换到' + tgtLabel);
+      el.lifeSwitch.title = '切换到' + tgtLabel;
+    }
   }
+
+  /* 左上角图标点击：在 on/off 两个域名间直接跳转（本地预览则用 ?host= 切换） */
+  var LIFE_DOMAIN = { work: 'on.fj.kg', off: 'off.fs.kg' };
+
+  function goToLife() {
+    var target = MODE === 'off' ? 'work' : 'off';
+    var targetDomain = LIFE_DOMAIN[target];
+    var cur = location.hostname.toLowerCase();
+    if (cur === LIFE_DOMAIN.work || cur === LIFE_DOMAIN.off) {
+      var u = new URL(location.href);
+      u.searchParams.delete('host');
+      u.host = targetDomain;
+      location.href = u.href;
+    } else {
+      var u2 = new URL(location.href);
+      u2.searchParams.set('host', targetDomain);
+      location.href = u2.href;
+    }
+  }
+  if (el.lifeSwitch) el.lifeSwitch.addEventListener('click', goToLife);
   initMode();
 
   render();
