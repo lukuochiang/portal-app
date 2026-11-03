@@ -9,10 +9,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" id="themeColor" content="#faf9f7">
 <script>
-  /* 域名决定“两种生活”：on.fj.kg = 上班，off.fs.kg = 下班；其余（本地预览等）默认上班。
+  /* 域名决定“两种生活”：on.fs.kg = 上班，off.fs.kg = 下班；其余（本地预览等）默认上班。
      早应用，避免首帧主题色闪一下。 */
   var __h = (location.hostname || '').toLowerCase();
-  /* 本地测试：?host=off.fs.kg / ?host=on.fj.kg 覆盖真实域名 */
+  /* 本地测试：?host=off.fs.kg / ?host=on.fs.kg 覆盖真实域名 */
   try {
     var __over = new URLSearchParams(location.search).get('host') || '';
     if (__over) __h = __over.toLowerCase();
@@ -1506,7 +1506,7 @@
 
   var theme = loadTheme();
 
-  /* ---- 域名双生：on.fj.kg=上班，off.fs.kg=下班（data-mode 由 head 早应用写入）---- */
+  /* ---- 域名双生：on.fs.kg=上班，off.fs.kg=下班（data-mode 由 head 早应用写入）---- */
   var MODE = document.documentElement.getAttribute('data-mode') === 'off' ? 'off' : 'work';
 
   /* 两种生活的文案与强调色（light/dark 各一套） */
@@ -1604,14 +1604,14 @@
     /* 左上角图标固定为钟表（不再随模式切换）；仅更新无障碍标注指向目标生活 */
     if (el.lifeSwitch) {
       var tgt = MODE === 'off' ? 'work' : 'off';
-      var tgtLabel = tgt === 'off' ? '下班生活（off.fs.kg）' : '上班生活（on.fj.kg）';
+      var tgtLabel = tgt === 'off' ? '下班生活（off.fs.kg）' : '上班生活（on.fs.kg）';
       el.lifeSwitch.setAttribute('aria-label', '切换到' + tgtLabel);
       el.lifeSwitch.title = '切换到' + tgtLabel;
     }
   }
 
   /* 左上角图标点击：在 on/off 两个域名间直接跳转（本地预览则用 ?host= 切换） */
-  var LIFE_DOMAIN = { work: 'on.fj.kg', off: 'off.fs.kg' };
+  var LIFE_DOMAIN = { work: 'on.fs.kg', off: 'off.fs.kg' };
 
   function goToLife() {
     var target = MODE === 'off' ? 'work' : 'off';
