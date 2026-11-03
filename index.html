@@ -50,6 +50,10 @@
 </script>
 <link rel="icon" id="favicon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" id="faviconApple" href="assets/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style>
   :root {
@@ -456,6 +460,131 @@
     color: var(--muted);
   }
 
+  /* ---- 本周 ---- */
+  .week {
+    margin: .85rem 0 0;
+    padding-top: .85rem;
+    border-top: 1px solid var(--line);
+  }
+  .week__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .8rem;
+  }
+  .week__k { font-size: .76rem; color: var(--ink-2); }
+  .week__v {
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--money);
+    font-variant-numeric: tabular-nums;
+  }
+  .week__bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 46px;
+    margin-top: .5rem;
+  }
+  .week__bar {
+    flex: 1;
+    min-width: 0;
+    height: 0;
+    border-radius: 3px 3px 0 0;
+    background: var(--bar);
+    opacity: .85;
+    transition: height .4s ease;
+  }
+  .week__bar--empty {
+    height: 3px !important;
+    background: var(--track);
+    opacity: 1;
+  }
+
+  /* ---- 记账历史抽屉 ---- */
+  .linkbtn {
+    display: inline-block;
+    margin: .75rem 0 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font-size: .76rem;
+    color: var(--bar);
+  }
+  .linkbtn:hover { text-decoration: underline; }
+
+  .history__sum {
+    flex: none;
+    padding: .7rem .95rem;
+    font-size: .74rem;
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  .history__list {
+    flex: 1;
+    overflow-y: auto;
+    padding: .3rem .55rem .9rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .history__row { border-bottom: 1px solid var(--line); }
+  .history__head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    padding: .72rem .4rem;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+  }
+  .history__date { font-size: .82rem; }
+  .history__date i { font-style: normal; color: var(--muted); font-size: .72rem; margin-left: .3rem; }
+  .history__earn {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--money);
+    font-variant-numeric: tabular-nums;
+  }
+  .history__detail { padding: 0 .4rem .75rem; }
+  .history__kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: .76rem;
+    padding: .18rem 0;
+    color: var(--ink-2);
+  }
+  .history__kv b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .history__bar {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--track);
+    margin-top: .45rem;
+    overflow: hidden;
+  }
+  .history__bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--bar);
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+  .history__empty {
+    padding: 1.5rem .6rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: .8rem;
+    line-height: 1.8;
+  }
+
   .facts {
     margin: .8rem 0 0;
     padding-top: .7rem;
@@ -812,7 +941,18 @@
         <span class="month__k">本月累计</span>
         <span class="month__v" id="month">¥0.0000</span>
       </div>
-      <p class="fine">已过的日子按满勤补算。本月只计已赚，不含亏损。</p>
+
+      <div class="week">
+        <div class="week__row">
+          <span class="week__k">本周已赚</span>
+          <span class="week__v" id="week">¥0.0000</span>
+        </div>
+        <div class="week__bars" id="weekBars" role="img" aria-label="本周每日收入"></div>
+      </div>
+
+      <p class="fine">已过的日子按满勤补算；有打卡/台账的日子按实赚。本月只计已赚，不含亏损。</p>
+
+      <button type="button" class="linkbtn" id="history-open" aria-expanded="false" aria-controls="history">查看记账历史 ›</button>
 
       <p class="facts">
         时薪 <b id="hourly">¥0.00</b><br>
@@ -891,6 +1031,16 @@
       </div>
     </aside>
 
+    <div class="overlay" id="history-overlay" hidden></div>
+    <aside class="drawer" id="history" aria-hidden="true" aria-label="记账历史" aria-modal="false">
+      <div class="drawer__head">
+        <span class="drawer__title">记账历史</span>
+        <button class="drawer__close" type="button" id="history-close" aria-label="关闭历史">&times;</button>
+      </div>
+      <div class="history__sum" id="history-sum"></div>
+      <div class="history__list" id="history-list" role="list"></div>
+    </aside>
+
     <div class="confetti" id="confetti" aria-hidden="true"></div>
   </main>
 
@@ -911,6 +1061,21 @@
 
   var SETTINGS_BASE = 'timer.settings.v1';
   var PUNCH_BASE = 'timer.punch.v1';
+  var HISTORY_BASE = 'timer.history.v1';
+
+  /* 每日台账：按 YYYY-MM-DD 记录当天 已赚 / 打卡起止 / 实勤，跨天不丢 */
+  function loadHistory() {
+    try {
+      var raw = JSON.parse(readKey(HISTORY_BASE) || '{}');
+      if (raw && typeof raw === 'object') return raw;
+    } catch (e) {}
+    return {};
+  }
+  function saveHistory() { try { writeKey(HISTORY_BASE, JSON.stringify(history)); } catch (e) {} }
+
+  var history = loadHistory();
+  var lastHistorySave = 0;   /* 落盘节流时间戳 */
+  var punchDirty = false;    /* 打卡变化时立即落盘 */
 
   var DEFAULTS = {
     hourly: 17.24,
@@ -1045,6 +1210,50 @@
     return settings.weekdays.indexOf(d.getDay()) >= 0;
   }
 
+  /* 本周（周一为起点）每日收入 + 合计，供迷你柱状展示 */
+  function weekData(now) {
+    var y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+    var dow = now.getDay();
+    var diff = (dow === 0 ? 6 : dow - 1);            /* 距本周一的天数 */
+    var monday = new Date(y, m, today - diff);
+    var dayPay = settings.hourly * (shift().paidSec / 3600) || 1;
+    var bars = [], keys = [], total = 0;
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      var key = ymd(d);
+      keys.push(key);
+      var pastOrToday = d.getFullYear() < y ||
+        (d.getFullYear() === y && (d.getMonth() < m || (d.getMonth() === m && d.getDate() <= today)));
+      var val = 0;
+      if (pastOrToday) {
+        if (history[key] && typeof history[key].earned === 'number') val = history[key].earned;
+        else if (isWorkday(d)) val = dayPay;
+      }
+      bars.push(val);
+      if (pastOrToday) total += val;
+    }
+    return { total: total, bars: bars, keys: keys, max: dayPay };
+  }
+
+  function renderWeekBars(wd) {
+    var box = el.weekBars;
+    if (!box) return;
+    var bars = wd.bars, keys = wd.keys;
+    if (box.childElementCount !== 7) {
+      box.innerHTML = '';
+      for (var i = 0; i < 7; i++) box.appendChild(document.createElement('span'));
+    }
+    var dayPay = settings.hourly * (shift().paidSec / 3600) || 1;
+    for (var j = 0; j < 7; j++) {
+      var bar = box.children[j];
+      bar.className = 'week__bar' + (bars[j] <= 0 ? ' week__bar--empty' : '');
+      bar.dataset.date = keys[j];
+      bar.title = keys[j].slice(5) + (bars[j] > 0 ? '  ¥' + bars[j].toFixed(2) : '');
+      var pct = bars[j] > 0 ? Math.max(6, Math.min(100, (bars[j] / dayPay) * 100)) : 0;
+      bar.style.height = pct + '%';
+    }
+  }
+
   /* ---- 核心计算：给定时刻，返回这一天的全部数字 ---- */
   function compute(now) {
     var sh = shift();
@@ -1087,16 +1296,17 @@
     else if (state === 'working') remainSec = finishSec - nowSec;
     else if (state === 'over') remainSec = nowSec - finishSec;
 
-    /* 本月累计：已过的工作日按满勤补算，再加上今天实际赚到的 */
-    var monthTotal = 0;
+    /* 本月累计：优先用每日台账真实流水；缺失的过去出勤日按满勤补算 */
+    var monthTotal = earned;
     var y = now.getFullYear();
     var m = now.getMonth();
     var today = now.getDate();
     for (var day = 1; day < today; day++) {
       var d = new Date(y, m, day);
-      if (isWorkday(d)) monthTotal += dayPay;
+      var h = history[ymd(d)];
+      if (h) monthTotal += h.earned;
+      else if (isWorkday(d)) monthTotal += dayPay;
     }
-    if (workday || pStartSec !== null) monthTotal += earned;
 
     /* 还差多少才赚回目标物品 */
     var perSec = settings.hourly / 3600;
@@ -1168,9 +1378,17 @@
     fill: $('fill'),
     track: $('track'),
     month: $('month'),
+    weekBars: $('weekBars'),
+    week: $('week'),
     hourly: $('hourly'),
     full: $('full'),
     confetti: $('confetti'),
+    historyOpen: $('history-open'),
+    historyDrawer: $('history'),
+    historyClose: $('history-close'),
+    historyOverlay: $('history-overlay'),
+    historyList: $('history-list'),
+    historySum: $('history-sum'),
     barTitle: $('barTitle'),
     earnedLabel: $('earnedLabel'),
     slogan: $('slogan'),
@@ -1283,6 +1501,20 @@
     el.hourly.textContent = '¥' + settings.hourly.toFixed(2);
     el.full.textContent = '¥' + r.dayPay.toFixed(2);
 
+    /* 每日台账：记录今天已赚/打卡/实勤；落盘节流（约 15s 或打卡变化时） */
+    var todayKey = ymd(now);
+    history[todayKey] = { start: punch.start, end: punch.end, earned: r.earned, workedSec: r.workedSec };
+    if (punchDirty || (now.getTime() - lastHistorySave) > 15000) {
+      saveHistory();
+      lastHistorySave = now.getTime();
+      punchDirty = false;
+    }
+
+    /* 周统计：本周每日收入 + 迷你柱状 */
+    var wd = weekData(now);
+    if (el.week) el.week.textContent = money(wd.total);
+    renderWeekBars(wd);
+
     var PT = MODE_TEXT[MODE].punch;
     if (punch.end) el.punch.textContent = PT.done;
     else if (punch.start) el.punch.textContent = PT.working;
@@ -1320,6 +1552,7 @@
     }
 
     savePunch();
+    punchDirty = true;
     render();
   }
 
@@ -1465,6 +1698,106 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && panel.classList.contains('open')) closeDrawer();
   });
+
+  /* ---- 记账历史抽屉 ---- */
+  function dayPayOf() { return settings.hourly * (shift().paidSec / 3600); }
+
+  function renderHistoryList() {
+    var keys = Object.keys(history).sort(function (a, b) { return a < b ? 1 : -1; }); /* 倒序：最新在前 */
+    var total = 0, days = 0, html = '';
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var h = history[key];
+      if (!h) continue;
+      days++;
+      total += (h.earned || 0);
+      var p = key.split('-');
+      var wd = WEEK[new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
+      var start = h.start ? h.start : '未打卡';
+      var end = h.end ? h.end : '未打卡';
+      var earned = (h.earned || 0);
+      var pct = dayPayOf() > 0 ? Math.min(100, (earned / dayPayOf()) * 100) : 0;
+      html +=
+        '<div class="history__row" role="listitem" data-date="' + key + '">' +
+          '<button type="button" class="history__head" aria-expanded="false">' +
+            '<span class="history__date">' + key.slice(5) + ' <i>' + wd + '</i></span>' +
+            '<span class="history__earn">' + money(earned) + '</span>' +
+          '</button>' +
+          '<div class="history__detail" hidden>' +
+            '<div class="history__kv"><span>上班打卡</span><b>' + start + '</b></div>' +
+            '<div class="history__kv"><span>下班打卡</span><b>' + end + '</b></div>' +
+            '<div class="history__kv"><span>实勤</span><b>' + duration(h.workedSec || 0) + '</b></div>' +
+            '<div class="history__kv"><span>当日收入</span><b>' + money(earned) + '</b></div>' +
+            '<div class="history__bar"><span style="width:' + pct.toFixed(1) + '%"></span></div>' +
+          '</div>' +
+        '</div>';
+    }
+    el.historyList.innerHTML = html ||
+      '<p class="history__empty">还没有记录。<br>开着页面过完一天，就会自动记上一笔。</p>';
+    el.historySum.textContent = days ? ('已记录 ' + days + ' 天 · 累计 ' + money(total)) : '';
+  }
+
+  function openHistory(focusDate) {
+    renderHistoryList();
+    el.historyOpen.setAttribute('aria-expanded', 'true');
+    el.historyDrawer.classList.add('open');
+    el.historyDrawer.setAttribute('aria-hidden', 'false');
+    el.historyDrawer.setAttribute('aria-modal', 'true');
+    el.historyOverlay.hidden = false;
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () { el.historyOverlay.classList.add('show'); });
+    } else {
+      el.historyOverlay.classList.add('show');
+    }
+    if (focusDate) {
+      var row = el.historyList.querySelector('.history__row[data-date="' + focusDate + '"]');
+      if (row) {
+        row.classList.add('is-open');
+        var hd = row.querySelector('.history__head');
+        if (hd) hd.setAttribute('aria-expanded', 'true');
+        var dt = row.querySelector('.history__detail');
+        if (dt) dt.hidden = false;
+        if (row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }
+
+  function closeHistory() {
+    el.historyOpen.setAttribute('aria-expanded', 'false');
+    el.historyDrawer.classList.remove('open');
+    el.historyDrawer.setAttribute('aria-hidden', 'true');
+    el.historyDrawer.removeAttribute('aria-modal');
+    el.historyOverlay.classList.remove('show');
+    setTimeout(function () { el.historyOverlay.hidden = true; }, 240);
+  }
+
+  if (el.historyOpen) el.historyOpen.addEventListener('click', function () { openHistory(); });
+  if (el.historyClose) el.historyClose.addEventListener('click', closeHistory);
+  if (el.historyOverlay) el.historyOverlay.addEventListener('click', closeHistory);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && el.historyDrawer.classList.contains('open')) closeHistory();
+  });
+
+  /* 列表内点某天：手风琴展开/收起明细 */
+  if (el.historyList) {
+    el.historyList.addEventListener('click', function (e) {
+      var head = e.target.closest ? e.target.closest('.history__head') : null;
+      if (!head) return;
+      var row = head.parentElement;
+      var detail = row.querySelector('.history__detail');
+      var open = row.classList.toggle('is-open');
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      detail.hidden = !open;
+    });
+  }
+
+  /* 周柱状点击：直接打开历史并定位到那一天 */
+  if (el.weekBars) {
+    el.weekBars.addEventListener('click', function (e) {
+      var bar = e.target.closest ? e.target.closest('.week__bar') : null;
+      if (bar && bar.dataset.date) openHistory(bar.dataset.date);
+    });
+  }
 
   ['paymode', 'pay', 'itemName', 'start', 'end', 'breakStart', 'breakEnd', 'itemPrice'].forEach(function (key) {
     fields[key].addEventListener('change', readForm);
@@ -1633,6 +1966,13 @@
 
   render();
   window.setInterval(render, 500);
+
+  /* PWA：注册 Service Worker 以支持离线 / 主屏安装（不支持时静默忽略） */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
 
   /* ---- 卡片底部：蚂蚁搬家（纯装饰；JS 不可用时留空）---- */
   (function buildAnts() {
