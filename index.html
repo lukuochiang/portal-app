@@ -119,6 +119,7 @@
   }
 
   .app {
+    position: relative;
     width: min(418px, 100%);
     background: var(--card);
     border: 1px solid var(--line);
@@ -269,6 +270,14 @@
     color: var(--money);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    transform-origin: left center;
+  }
+  /* B. 金额跨过整数（每满 1 元）时轻放大回弹一次 */
+  .money.pulse { animation: money-pulse .42s ease; }
+  @keyframes money-pulse {
+    0%   { transform: scale(1); }
+    38%  { transform: scale(1.05); }
+    100% { transform: scale(1); }
   }
 
   .rate {
@@ -284,6 +293,13 @@
     font-size: .79rem;
     line-height: 1.6;
     color: var(--ink-2);
+  }
+  /* D. 达成目标物品时文字高亮脉冲 */
+  .quip.celebrate { animation: quip-pop .65s ease; }
+  @keyframes quip-pop {
+    0%   { transform: scale(1);    color: var(--ink-2); }
+    28%  { transform: scale(1.05);  color: var(--money); }
+    100% { transform: scale(1);    color: var(--ink-2); }
   }
 
   /* ---- 主按钮 ---- */
@@ -328,8 +344,16 @@
     height: 100%;
     width: 0;
     border-radius: 99px;
-    background: var(--bar);
-    transition: width .35s ease;
+    background-color: var(--bar);
+    background-image: linear-gradient(45deg,
+      rgba(255,255,255,.18) 0 5px, transparent 5px 11px);
+    background-size: 16px 16px;
+    transition: width .35s ease, background-color .28s ease;
+    animation: stripe-flow 1.1s linear infinite;
+  }
+  @keyframes stripe-flow {
+    from { background-position: 0 0; }
+    to   { background-position: 16px 0; }
   }
 
   .hours {
@@ -522,8 +546,48 @@
     .grid { grid-template-columns: 1fr; }
   }
 
+  /* C. 主题切换：颜色平滑过渡（reduced-motion 下被全局关闭） */
+  body, .app, .bar, .bar__title, .bar__act, .bar__tools, .themes, .theme-btn,
+  .drawer, .drawer__head, .drawer__close, .settings__inner,
+  .field input, .field__select, .day, .reset,
+  .clock, .state, .countdown, .label, .money, .rate, .quip,
+  .progress, .hours, .month, .month__card {
+    transition: background-color .28s ease, color .28s ease,
+                border-color .28s ease, box-shadow .28s ease;
+  }
+  /* 按钮在主题过渡之外，还要保留原来的 hover/active 过渡 */
+  .punch {
+    transition: opacity .18s ease, transform .12s ease,
+                background-color .28s ease, color .28s ease,
+                border-color .28s ease, box-shadow .28s ease;
+  }
+
+  /* D. 目标达成：纸屑 */
+  .confetti {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .confetti__p {
+    position: absolute;
+    top: -14px;
+    width: 7px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confetti-fall .95s cubic-bezier(.3,.6,.5,1) forwards;
+  }
+  @keyframes confetti-fall {
+    0%   { transform: translateY(-12px) rotate(0);     opacity: 1; }
+    100% { transform: translateY(130%) rotate(240deg); opacity: 0; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
   }
 </style>
 </head>
@@ -655,6 +719,8 @@
         </div>
       </div>
     </aside>
+
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
   </main>
 
 <script>
@@ -920,8 +986,35 @@
     track: $('track'),
     month: $('month'),
     hourly: $('hourly'),
-    full: $('full')
+    full: $('full'),
+    confetti: $('confetti')
   };
+
+  /* 动效状态：B 金额进位脉冲、D 目标达成庆祝 */
+  var lastMilestone = -1;
+  var celebrated = false;
+
+  function prefersReduced() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function burstConfetti() {
+    var box = el.confetti;
+    if (!box || prefersReduced()) return;
+    var colors = ['#f5783a', '#1f4fd8', '#c2410c', '#5b8cff', '#2bb673'];
+    for (var i = 0; i < 14; i++) {
+      var p = document.createElement('i');
+      p.className = 'confetti__p';
+      p.style.left = (8 + Math.random() * 84) + '%';
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = (Math.random() * 0.12) + 's';
+      p.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+      box.appendChild(p);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1100);
+      })(p);
+    }
+  }
 
   var STATE_TEXT = {
     rest: '今天休息',
@@ -962,6 +1055,28 @@
     el.earned.textContent = money(r.earned);
     el.rate.textContent = '¥' + r.perSec.toFixed(4);
     el.quip.textContent = r.itemText;
+
+    /* B. 金额跨过整数（每满 1 元）时轻放大回弹一次 */
+    var milestone = Math.floor(r.earned);
+    if (r.earned < lastMilestone) lastMilestone = -1; /* 新的一天/重置 */
+    if (r.earned >= 1 && milestone !== lastMilestone) {
+      lastMilestone = milestone;
+      el.earned.classList.remove('pulse');
+      void el.earned.offsetWidth; /* 重启动画 */
+      el.earned.classList.add('pulse');
+    }
+
+    /* D. 今日已赚 ≥ 目标物品价：触发一次温和庆祝 */
+    var reached = r.earned >= settings.itemPrice && settings.itemPrice > 0;
+    if (reached && !celebrated) {
+      celebrated = true;
+      el.quip.classList.remove('celebrate');
+      void el.quip.offsetWidth;
+      el.quip.classList.add('celebrate');
+      burstConfetti();
+    } else if (!reached) {
+      celebrated = false;
+    }
 
     el.pct.textContent = pct.toFixed(1) + '%';
     el.worked.textContent = (r.workedSec / 3600).toFixed(2);
