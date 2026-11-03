@@ -25,8 +25,8 @@
     if (__t === 'light' || __t === 'dark') document.documentElement.setAttribute('data-theme', __t);
   } catch (e) {}
 </script>
-<link rel="icon" id="favicon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" id="faviconApple" href="assets/favicon.svg">
+<link rel="icon" id="favicon" href="assets/on/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" id="faviconApple" href="assets/on/favicon.svg">
 
 <style>
   :root {
@@ -1555,7 +1555,7 @@
     if (el.earnedLabel) el.earnedLabel.textContent = MT.earned;
     if (el.slogan) el.slogan.innerHTML = MT.slogan;
     /* 标签图标也随生活切换：上班钟表 / 下班月亮 */
-    var icon = MODE === 'off' ? 'assets/favicon-off.svg' : 'assets/favicon.svg';
+    var icon = MODE === 'off' ? 'assets/off/favicon.svg' : 'assets/on/favicon.svg';
     var fi = document.getElementById('favicon');
     var fa = document.getElementById('faviconApple');
     if (fi) fi.href = icon;
