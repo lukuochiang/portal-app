@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上班计时器 — 看着钱一秒一秒长出来</title>
+<meta name="description" content="上班计时器：按排班和时薪实时计算今日已赚、工时进度、本月累计，以及距离下班还有多久。">
+
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" id="themeColor" content="#faf9f7">
+<script>
+  /* 主题早应用：选了 日间/夜间 时避免首帧白闪（localStorage 被禁用时静默忽略） */
+  try {
+    var __t = localStorage.getItem('timer.theme');
+    if (__t === 'light' || __t === 'dark') document.documentElement.setAttribute('data-theme', __t);
+  } catch (e) {}
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="assets/favicon.svg">
+
+<style>
+  :root {
+    --paper:  #eeebe4;
+    --card:   #fbfaf7;
+    --ink:    #1a1a19;
+    --ink-2:  #3d3d39;
+    --muted:  #8b8b84;
+    --line:   #e6e4dd;
+    --line-2: #efede7;
+    --track:  #e7e5de;
+    --money:  #c2410c;
+    --bar:    #1f4fd8;
+    --btn:    #171715;
+    --btn-ink:#fbfaf7;
+    --radius: 13px;
+
+    --bg-glow: rgba(255,255,255,.55);
+
+    color-scheme: light;
+
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+            "Helvetica Neue", "PingFang SC", "Hiragino Sans GB",
+            "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+            "Liberation Mono", monospace;
+  }
+
+  /* 跟随系统：系统偏好深色且未显式指定时，套用深色调 */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      --paper:  #0c0c0b;
+      --card:   #151514;
+      --ink:    #f3f3ee;
+      --ink-2:  #c8c8c0;
+      --muted:  #8b8b82;
+      --line:   #2a2a26;
+      --line-2: #202020;
+      --track:  #26261f;
+      --money:  #f5783a;
+      --bar:    #5b8cff;
+      --btn:    #f3f3ee;
+      --btn-ink:#111110;
+      --bg-glow: rgba(255,255,255,.045);
+      color-scheme: dark;
+    }
+  }
+
+  /* 显式夜间 */
+  :root[data-theme="dark"] {
+    --paper:  #0c0c0b;
+    --card:   #151514;
+    --ink:    #f3f3ee;
+    --ink-2:  #c8c8c0;
+    --muted:  #8b8b82;
+    --line:   #2a2a26;
+    --line-2: #202020;
+    --track:  #26261f;
+    --money:  #f5783a;
+    --bar:    #5b8cff;
+    --btn:    #f3f3ee;
+    --btn-ink:#111110;
+    --bg-glow: rgba(255,255,255,.045);
+    color-scheme: dark;
+  }
+
+  /* 显式日间：即便系统深色，也强制浅色 */
+  :root[data-theme="light"] {
+    --paper:  #eeebe4;
+    --card:   #fbfaf7;
+    --ink:    #1a1a19;
+    --ink-2:  #3d3d39;
+    --muted:  #8b8b84;
+    --line:   #e6e4dd;
+    --line-2: #efede7;
+    --track:  #e7e5de;
+    --money:  #c2410c;
+    --bar:    #1f4fd8;
+    --btn:    #171715;
+    --btn-ink:#fbfaf7;
+    --bg-glow: rgba(255,255,255,.55);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    padding: clamp(1rem, 4vw, 2.5rem) 1rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    background: var(--paper);
+    background-image: radial-gradient(120% 80% at 50% 0%, var(--bg-glow), transparent 70%);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: min(418px, 100%);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 2px rgba(0,0,0,.045), 0 18px 44px -22px rgba(0,0,0,.32);
+    overflow: hidden;
+  }
+
+  /* ---- 标题栏 ---- */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .72rem .9rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bar__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 7px;
+    background: var(--btn);
+    color: var(--btn-ink);
+  }
+  .bar__icon svg {
+    width: 14px; height: 14px;
+    fill: none; stroke: currentColor; stroke-width: 1.9;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .bar__title {
+    font-size: .84rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+  }
+
+  .bar__act {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .22rem .5rem .22rem .4rem;
+    font-family: inherit;
+    font-size: .74rem;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background-color .2s;
+  }
+  .bar__act:hover { color: var(--ink); border-color: var(--line); }
+  .bar__act[aria-expanded="true"] { color: var(--ink); border-color: var(--line); background: var(--line-2); }
+  .bar__act svg {
+    width: 13px; height: 13px;
+    fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .bar__tools {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  /* ---- 主题切换 ---- */
+  .themes {
+    display: inline-flex;
+    padding: 2px;
+    gap: 2px;
+    background: var(--line-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .theme-btn {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .18s, background-color .18s;
+  }
+  .theme-btn svg {
+    width: 14px; height: 14px;
+    fill: none; stroke: currentColor; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .theme-btn:hover { color: var(--ink); }
+  .theme-btn[aria-pressed="true"] {
+    color: var(--btn-ink);
+    background: var(--btn);
+  }
+  .theme-btn:focus-visible { outline: 2px solid var(--bar); outline-offset: 2px; }
+
+  /* ---- 主体 ---- */
+  .body { padding: 1rem .95rem 1.15rem; }
+
+  .clock {
+    font-family: var(--mono);
+    font-size: .76rem;
+    letter-spacing: .01em;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .state {
+    margin: .95rem 0 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.15;
+  }
+
+  .state--rest { color: var(--muted); }
+
+  .countdown {
+    margin: .3rem 0 0;
+    font-size: .82rem;
+    color: var(--muted);
+  }
+  .countdown b {
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label {
+    margin: 1.15rem 0 .1rem;
+    font-size: .74rem;
+    color: var(--muted);
+    letter-spacing: .02em;
+  }
+
+  .money {
+    font-family: var(--mono);
+    font-size: clamp(2.05rem, 9.5vw, 2.6rem);
+    font-weight: 600;
+    letter-spacing: -.025em;
+    line-height: 1.06;
+    color: var(--money);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .rate {
+    margin: .32rem 0 0;
+    font-size: .73rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .rate b { color: var(--ink-2); font-weight: 600; }
+
+  .quip {
+    margin: .7rem 0 0;
+    font-size: .79rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  /* ---- 主按钮 ---- */
+  .punch {
+    display: block;
+    width: 100%;
+    margin: .95rem 0 0;
+    padding: .66rem .9rem;
+    font-family: inherit;
+    font-size: .86rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: var(--btn-ink);
+    background: var(--btn);
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: opacity .18s, transform .12s;
+  }
+  .punch:hover { opacity: .9; }
+  .punch:active { transform: translateY(.5px); }
+  .punch:focus-visible { outline: 2px solid var(--bar); outline-offset: 2px; }
+
+  /* ---- 进度 ---- */
+  .progress {
+    margin: 1.05rem 0 0;
+    font-size: .74rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .progress b { color: var(--ink-2); font-weight: 600; }
+
+  .track {
+    margin: .42rem 0 0;
+    height: 7px;
+    border-radius: 99px;
+    background: var(--track);
+    overflow: hidden;
+  }
+  .track__fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 99px;
+    background: var(--bar);
+    transition: width .35s ease;
+  }
+
+  .hours {
+    margin: .4rem 0 0;
+    font-size: .74rem;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- 本月 ---- */
+  .month {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .8rem;
+    margin: 1rem 0 0;
+    padding-top: .85rem;
+    border-top: 1px solid var(--line);
+  }
+  .month__k { font-size: .76rem; color: var(--ink-2); }
+  .month__v {
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--money);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fine {
+    margin: .35rem 0 0;
+    font-size: .68rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .facts {
+    margin: .8rem 0 0;
+    padding-top: .7rem;
+    border-top: 1px solid var(--line-2);
+    font-size: .72rem;
+    line-height: 1.9;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .facts b { color: var(--ink-2); font-weight: 600; }
+
+  /* ---- 设置：右侧抽屉 ---- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.42);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s ease;
+    z-index: 40;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: min(380px, 92%);
+    background: var(--card);
+    border-left: 1px solid var(--line);
+    box-shadow: -18px 0 44px -22px rgba(0,0,0,.4);
+    transform: translateX(100%);
+    transition: transform .26s cubic-bezier(.22,.61,.36,1);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .drawer.open { transform: translateX(0); }
+
+  .drawer__head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .85rem .95rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer__title { font-size: .9rem; font-weight: 600; }
+  .drawer__close {
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    font-size: 1.25rem; line-height: 1;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .drawer__close:hover { color: var(--ink); }
+
+  .settings__inner {
+    padding: .9rem .95rem 1.1rem;
+    overflow-y: auto;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .55rem .7rem;
+  }
+  .grid--wide { grid-template-columns: 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: .22rem; }
+  .field > span {
+    font-size: .68rem;
+    color: var(--muted);
+    letter-spacing: .02em;
+  }
+
+  .field input {
+    width: 100%;
+    padding: .3rem .45rem;
+    font-family: var(--mono);
+    font-size: .78rem;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus { outline: 2px solid var(--bar); outline-offset: 1px; }
+
+  .field__select {
+    width: 100%;
+    padding: .34rem .4rem;
+    font-family: inherit;
+    font-size: .76rem;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .field__select:focus { outline: 2px solid var(--bar); outline-offset: 1px; }
+
+  .days {
+    display: flex;
+    gap: .3rem;
+    margin-top: .1rem;
+  }
+  .day {
+    flex: 1;
+    padding: .28rem 0;
+    font-family: inherit;
+    font-size: .7rem;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .day[aria-pressed="true"] {
+    color: var(--btn-ink);
+    background: var(--btn);
+    border-color: var(--btn);
+  }
+  .day:focus-visible { outline: 2px solid var(--bar); outline-offset: 1px; }
+
+  .settings__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    margin-top: .8rem;
+    font-size: .68rem;
+    color: var(--muted);
+  }
+
+  .reset {
+    padding: .26rem .6rem;
+    font-family: inherit;
+    font-size: .7rem;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .reset:hover { color: var(--ink); border-color: var(--muted); }
+
+  @media (max-width: 420px) {
+    .clock { font-size: .72rem; }
+    .state { font-size: 1.42rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <main class="app">
+    <div class="bar">
+      <span class="bar__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="2.6" y="7.2" width="18.8" height="12.6" rx="2.6"/><path d="M8.8 7.2V5.6a1.6 1.6 0 0 1 1.6-1.6h3.2a1.6 1.6 0 0 1 1.6 1.6v1.6"/><path d="M2.6 12.8h18.8"/></svg>
+      </span>
+      <span class="bar__title">上班计时器</span>
+
+      <div class="bar__tools">
+        <div class="themes" role="group" aria-label="主题">
+          <button type="button" class="theme-btn" data-theme-opt="system" aria-pressed="true" aria-label="跟随系统" title="跟随系统">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8.5 21h7M12 17v4"/></svg>
+          </button>
+          <button type="button" class="theme-btn" data-theme-opt="light" aria-pressed="false" aria-label="日间" title="日间">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.5M12 18.9v2.5M4.5 4.5l1.8 1.8M17.7 17.7l1.8 1.8M2.6 12h2.5M18.9 12h2.5M4.5 19.5l1.8-1.8M17.7 6.3l1.8-1.8"/></svg>
+          </button>
+          <button type="button" class="theme-btn" data-theme-opt="dark" aria-pressed="false" aria-label="夜间" title="夜间">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.3 6.3 0 0 0 20 14.5Z"/></svg>
+          </button>
+        </div>
+
+        <button class="bar__act" type="button" id="settings-toggle"
+                aria-expanded="false" aria-controls="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.11A1.7 1.7 0 0 0 4.67 8.4a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.11A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+          设置
+        </button>
+      </div>
+    </div>
+
+    <div class="body">
+      <p class="clock" id="clock">—</p>
+
+      <h1 class="state" id="state">—</h1>
+      <p class="countdown" id="countdown"></p>
+
+      <p class="label">今日已赚</p>
+      <p class="money" id="earned">¥0.0000</p>
+      <p class="rate">当前赚钱速度 <b id="rate">¥0.0000</b> / 秒</p>
+
+      <p class="quip" id="quip"></p>
+
+      <button class="punch" type="button" id="punch">下班打卡</button>
+
+      <p class="progress">今日工时进度 <b id="pct">0.0%</b></p>
+      <p class="hours">已工作 <b id="worked">0.00</b> / <b id="paid">0.00</b> 小时</p>
+      <div class="track" role="progressbar" aria-label="今日工时进度"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track">
+        <span class="track__fill" id="fill"></span>
+      </div>
+
+      <div class="month">
+        <span class="month__k">本月累计</span>
+        <span class="month__v" id="month">¥0.0000</span>
+      </div>
+      <p class="fine">已过的日子按满勤补算。本月只计已赚，不含亏损。</p>
+
+      <p class="facts">
+        时薪 <b id="hourly">¥0.00</b><br>
+        今日满勤可得 <b id="full">¥0.00</b>
+      </p>
+    </div>
+
+    <div class="overlay" id="overlay" hidden></div>
+    <aside class="drawer" id="settings" aria-hidden="true" aria-label="设置" aria-modal="false">
+      <div class="drawer__head">
+        <span class="drawer__title">设置</span>
+        <button class="drawer__close" type="button" id="drawer-close" aria-label="关闭设置">&times;</button>
+      </div>
+      <div class="settings__inner">
+        <div class="grid grid--wide">
+          <label class="field">
+            <span>时薪计算方式</span>
+            <select id="f-paymode" class="field__select">
+              <option value="hourly">直接填时薪（元/小时）</option>
+              <option value="month">月薪反推（元/月 ÷ 21.75 ÷ 计薪工时）</option>
+              <option value="day">日薪反推（元/天 ÷ 计薪工时）</option>
+              <option value="week">周薪反推（元/周 ÷ 5 天 ÷ 计薪工时）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span id="f-pay-label">时薪（元/小时）</span>
+            <input type="number" id="f-pay" min="0" step="0.01" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>折算时薪（元/小时）</span>
+            <input type="text" id="f-hourly-display" readonly tabindex="-1">
+          </label>
+          <label class="field">
+            <span>目标物品</span>
+            <input type="text" id="f-item" maxlength="12">
+          </label>
+          <label class="field">
+            <span>上班时间</span>
+            <input type="time" id="f-start">
+          </label>
+          <label class="field">
+            <span>下班时间</span>
+            <input type="time" id="f-end">
+          </label>
+          <label class="field">
+            <span>午休开始</span>
+            <input type="time" id="f-bstart">
+          </label>
+          <label class="field">
+            <span>午休结束</span>
+            <input type="time" id="f-bend">
+          </label>
+          <label class="field">
+            <span>目标价格（元）</span>
+            <input type="number" id="f-price" min="0" step="0.1" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>计薪工时（自动）</span>
+            <input type="text" id="f-paid" readonly tabindex="-1">
+          </label>
+        </div>
+
+        <div class="field" style="margin-top:.7rem">
+          <span>出勤日</span>
+          <div class="days" id="days" role="group" aria-label="出勤日"></div>
+        </div>
+
+        <div class="settings__foot">
+          <span>设置自动保存在本机</span>
+          <button class="reset" type="button" id="reset">恢复默认</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+
+  var SETTINGS_KEY = 'timer.settings.v1';
+  var PUNCH_KEY = 'timer.punch.v1';
+
+  var DEFAULTS = {
+    hourly: 17.24,
+    payMode: 'hourly',
+    payInput: 17.24,
+    start: '09:00',
+    end: '18:00',
+    breakStart: '12:00',
+    breakEnd: '13:30',
+    weekdays: [1, 2, 3, 4, 5],
+    itemName: '一件 T 恤',
+    itemPrice: 129.3
+  };
+
+  var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  function $(id) { return document.getElementById(id); }
+
+  function clamp(v, min, max) { return v < min ? min : v > max ? max : v; }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function ymd(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  /* 'HH:MM' -> 分钟（含小数秒时用浮点分钟） */
+  function toMin(hhmm) {
+    var parts = String(hhmm || '').split(':');
+    var h = parseInt(parts[0], 10);
+    var m = parseInt(parts[1], 10);
+    if (isNaN(h) || isNaN(m)) return 0;
+    return h * 60 + m;
+  }
+
+  /* 'HH:MM:SS' / 'HH:MM' -> 秒 */
+  function toSec(hhmmss) {
+    var parts = String(hhmmss || '').split(':');
+    var h = parseInt(parts[0], 10) || 0;
+    var m = parseInt(parts[1], 10) || 0;
+    var s = parseInt(parts[2], 10) || 0;
+    return h * 3600 + m * 60 + s;
+  }
+
+  function validTime(v) { return /^\d{1,2}:\d{2}$/.test(String(v || '')); }
+
+  function loadSettings() {
+    var out = {};
+    for (var k in DEFAULTS) out[k] = DEFAULTS[k];
+    try {
+      var raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        if (typeof raw.hourly === 'number' && raw.hourly >= 0) out.hourly = raw.hourly;
+        if (typeof raw.itemName === 'string' && raw.itemName.trim()) out.itemName = raw.itemName.slice(0, 12);
+        if (typeof raw.itemPrice === 'number' && raw.itemPrice >= 0) out.itemPrice = raw.itemPrice;
+        ['start', 'end', 'breakStart', 'breakEnd'].forEach(function (key) {
+          if (validTime(raw[key])) out[key] = raw[key];
+        });
+        if (Array.isArray(raw.weekdays)) {
+          out.weekdays = raw.weekdays.filter(function (d) { return d >= 0 && d <= 6; });
+        }
+        if (raw.payMode === 'hourly' || raw.payMode === 'month' || raw.payMode === 'day' || raw.payMode === 'week') {
+          out.payMode = raw.payMode;
+        }
+        if (typeof raw.payInput === 'number' && raw.payInput >= 0) out.payInput = raw.payInput;
+        /* 老版本只有 hourly、没有 payInput 时，让输入值与时薪保持一致 */
+        else if (typeof out.payInput !== 'number') out.payInput = out.hourly;
+      }
+    } catch (e) { /* 损坏的数据直接回默认 */ }
+    if (toMin(out.end) <= toMin(out.start)) {
+      out.start = DEFAULTS.start;
+      out.end = DEFAULTS.end;
+    }
+    return out;
+  }
+
+  function saveSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+  }
+
+  function loadPunch(today) {
+    try {
+      var raw = JSON.parse(localStorage.getItem(PUNCH_KEY) || 'null');
+      if (raw && raw.date === today) {
+        return { date: today, start: raw.start || null, end: raw.end || null };
+      }
+    } catch (e) {}
+    return { date: today, start: null, end: null };
+  }
+
+  function savePunch() {
+    try { localStorage.setItem(PUNCH_KEY, JSON.stringify(punch)); } catch (e) {}
+  }
+
+  var settings = loadSettings();
+  var now0 = new Date();
+  var punch = loadPunch(ymd(now0));
+
+  /* 仅供调试 / 截图：?now=2026-11-02T15:05:37 固定时间 */
+  var fixed = null;
+  try {
+    var q = new URLSearchParams(window.location.search).get('now');
+    if (q) {
+      var d = new Date(q);
+      if (!isNaN(d.getTime())) fixed = d;
+    }
+  } catch (e) {}
+
+  function currentTime() {
+    return fixed ? new Date(fixed.getTime()) : new Date();
+  }
+
+  /* ---- 排班信息（全部用秒，避免分钟四舍五入） ---- */
+  function shift() {
+    var startSec = toSec(settings.start);
+    var endSec = toSec(settings.end);
+    var bStartSec = toSec(settings.breakStart);
+    var bEndSec = toSec(settings.breakEnd);
+    var restSec = Math.max(0, bEndSec - bStartSec);
+    var paidSec = Math.max(0, endSec - startSec - restSec);
+    return {
+      startSec: startSec,
+      endSec: endSec,
+      bStartSec: bStartSec,
+      bEndSec: bEndSec,
+      restSec: restSec,
+      paidSec: paidSec
+    };
+  }
+
+  function isWorkday(d) {
+    return settings.weekdays.indexOf(d.getDay()) >= 0;
+  }
+
+  /* ---- 核心计算：给定时刻，返回这一天的全部数字 ---- */
+  function compute(now) {
+    var sh = shift();
+    var dayPay = settings.hourly * (sh.paidSec / 3600);
+    var workday = isWorkday(now);
+
+    var pStartSec = punch.start ? toSec(punch.start) : null;
+    var pEndSec = punch.end ? toSec(punch.end) : null;
+
+    var beginSec = pStartSec !== null ? pStartSec : sh.startSec;
+    var finishSec = pEndSec !== null ? pEndSec : sh.endSec;
+
+    var nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+    var state;
+    if (pEndSec !== null) state = 'done';
+    else if (!workday && pStartSec === null) state = 'rest';
+    else if (nowSec < beginSec) state = 'before';
+    else if (nowSec >= finishSec) state = 'over';
+    else state = 'working';
+
+    var workedSec = 0;
+    if (state !== 'rest') {
+      var upTo = Math.min(nowSec, finishSec);
+      var raw = Math.max(0, upTo - beginSec);
+      /* 扣掉已经过去的午休时段 */
+      var overlap = Math.min(upTo, sh.bEndSec) - Math.max(beginSec, sh.bStartSec);
+      if (overlap > 0) raw -= overlap;
+      workedSec = clamp(raw, 0, sh.paidSec);
+    }
+
+    var earned = (settings.hourly * workedSec) / 3600;
+    if (state === 'rest') earned = 0;
+
+    var progress = dayPay > 0 ? clamp(earned / dayPay, 0, 1) : 0;
+
+    /* 剩余 / 超出的秒数 */
+    var remainSec = 0;
+    if (state === 'before') remainSec = beginSec - nowSec;
+    else if (state === 'working') remainSec = finishSec - nowSec;
+    else if (state === 'over') remainSec = nowSec - finishSec;
+
+    /* 本月累计：已过的工作日按满勤补算，再加上今天实际赚到的 */
+    var monthTotal = 0;
+    var y = now.getFullYear();
+    var m = now.getMonth();
+    var today = now.getDate();
+    for (var day = 1; day < today; day++) {
+      var d = new Date(y, m, day);
+      if (isWorkday(d)) monthTotal += dayPay;
+    }
+    if (workday || pStartSec !== null) monthTotal += earned;
+
+    /* 还差多少才赚回目标物品 */
+    var perSec = settings.hourly / 3600;
+    var left = settings.itemPrice - earned;
+    var itemText;
+    /* 浮点误差容差：129.29999999999998 也算赚够了 */
+    if (left <= 1e-6) {
+      itemText = '今天已经赚回' + settings.itemName + '了。';
+    } else if (perSec > 0) {
+      var needSec = Math.ceil(left / perSec);
+      var hh = Math.floor(needSec / 3600);
+      var mm = Math.floor((needSec % 3600) / 60);
+      var ss = needSec % 60;
+      var when;
+      if (hh > 0) when = hh + ' 小时' + (mm > 0 ? ' ' + mm + ' 分' : '');
+      else if (mm > 0) when = mm + ' 分' + (ss > 0 ? ' ' + ss + ' 秒' : '');
+      else when = ss + ' 秒';
+      itemText = '再过 ' + when + '，' + settings.itemName + '就赚回来了。';
+    } else {
+      itemText = '把时薪填上，就知道还能赚多少了。';
+    }
+
+    return {
+      state: state,
+      workday: workday,
+      workedSec: workedSec,
+      paidSec: sh.paidSec,
+      earned: earned,
+      dayPay: dayPay,
+      progress: progress,
+      remainSec: remainSec,
+      monthTotal: monthTotal,
+      perSec: perSec,
+      itemText: itemText
+    };
+  }
+
+  /* ---- 格式化 ---- */
+  function money(v) { return '¥' + v.toFixed(4); }
+
+  function duration(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    if (h > 0) return h + '小时' + m + '分' + s + '秒';
+    if (m > 0) return m + '分' + s + '秒';
+    return s + '秒';
+  }
+
+  function clockText(d) {
+    return ymd(d) + ' ' + WEEK[d.getDay()] + ' ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  /* ---- 渲染 ---- */
+  var el = {
+    clock: $('clock'),
+    state: $('state'),
+    countdown: $('countdown'),
+    earned: $('earned'),
+    rate: $('rate'),
+    quip: $('quip'),
+    punch: $('punch'),
+    pct: $('pct'),
+    worked: $('worked'),
+    paid: $('paid'),
+    fill: $('fill'),
+    track: $('track'),
+    month: $('month'),
+    hourly: $('hourly'),
+    full: $('full')
+  };
+
+  var STATE_TEXT = {
+    rest: '今天休息',
+    before: '还没上班',
+    working: '上班中',
+    over: '已到下班时间',
+    done: '今日已下班'
+  };
+
+  function render() {
+    var now = currentTime();
+    /* 跨天：重置打卡 */
+    if (punch.date !== ymd(now)) {
+      punch = { date: ymd(now), start: null, end: null };
+      savePunch();
+    }
+
+    var r = compute(now);
+    var pct = r.progress * 100;
+
+    el.clock.textContent = clockText(now);
+
+    el.state.textContent = STATE_TEXT[r.state];
+    el.state.classList.toggle('state--rest', r.state === 'rest');
+
+    if (r.state === 'before') {
+      el.countdown.innerHTML = '距离上班还有 <b>' + duration(r.remainSec) + '</b>';
+    } else if (r.state === 'working') {
+      el.countdown.innerHTML = '距离下班还有 <b>' + duration(r.remainSec) + '</b>';
+    } else if (r.state === 'over') {
+      el.countdown.innerHTML = '已过下班时间 <b>' + duration(r.remainSec) + '</b>';
+    } else if (r.state === 'done') {
+      el.countdown.textContent = '打卡下班，明天见。';
+    } else {
+      el.countdown.textContent = '今天不在排班里，好好放松。';
+    }
+
+    el.earned.textContent = money(r.earned);
+    el.rate.textContent = '¥' + r.perSec.toFixed(4);
+    el.quip.textContent = r.itemText;
+
+    el.pct.textContent = pct.toFixed(1) + '%';
+    el.worked.textContent = (r.workedSec / 3600).toFixed(2);
+    el.paid.textContent = (r.paidSec / 3600).toFixed(2);
+    el.fill.style.width = pct.toFixed(2) + '%';
+    el.track.setAttribute('aria-valuenow', pct.toFixed(0));
+
+    el.month.textContent = money(r.monthTotal);
+    el.hourly.textContent = '¥' + settings.hourly.toFixed(2);
+    el.full.textContent = '¥' + r.dayPay.toFixed(2);
+
+    if (punch.end) el.punch.textContent = '撤销打卡';
+    else if (punch.start) el.punch.textContent = '下班打卡';
+    else if (r.state === 'before') el.punch.textContent = '提前开工';
+    else if (r.state === 'rest') el.punch.textContent = '今天也上班';
+    else el.punch.textContent = '下班打卡';
+  }
+
+  /* ---- 交互：打卡（只影响今天的账，不改排班） ---- */
+  function stamp(d) {
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  function onPunch() {
+    var now = currentTime();
+    var today = ymd(now);
+    var r = compute(now);
+
+    if (punch.end) {
+      /* 撤销：回到按排班推算 */
+      punch = { date: today, start: null, end: null };
+    } else if (r.state === 'before') {
+      /* 还没到上班时间：提前开工，从此刻开始算 */
+      punch.start = stamp(now);
+    } else if (r.state === 'rest') {
+      /* 休息日也要上班：按正常排班记一天 */
+      punch.start = settings.start + ':00';
+    } else if (r.state === 'over') {
+      /* 过了下班时间才打卡：按满勤收工，不因晚点被倒扣 */
+      if (!punch.start) punch.start = settings.start + ':00';
+      punch.end = settings.end + ':00';
+    } else {
+      /* 在班中下班：早退按实际时间结算 */
+      punch.end = stamp(now);
+    }
+
+    savePunch();
+    render();
+  }
+
+  /* ---- 设置抽屉 ---- */
+  var toggle = $('settings-toggle');
+  var panel = $('settings');
+  var overlay = $('overlay');
+  var drawerClose = $('drawer-close');
+  var fields = {
+    paymode: $('f-paymode'),
+    pay: $('f-pay'),
+    hourlyDisplay: $('f-hourly-display'),
+    itemName: $('f-item'),
+    start: $('f-start'),
+    end: $('f-end'),
+    breakStart: $('f-bstart'),
+    breakEnd: $('f-bend'),
+    itemPrice: $('f-price'),
+    paid: $('f-paid')
+  };
+  var daysEl = $('days');
+
+  var PAY_LABELS = {
+    hourly: '时薪（元/小时）',
+    month: '月薪（元/月）',
+    day: '日薪（元/天）',
+    week: '周薪（元/周）'
+  };
+  function setPayLabel() {
+    var el = document.getElementById('f-pay-label');
+    if (el) el.textContent = PAY_LABELS[settings.payMode] || PAY_LABELS.hourly;
+  }
+
+  function fillForm() {
+    fields.paymode.value = settings.payMode;
+    fields.pay.value = settings.payInput;
+    setPayLabel();
+    fields.hourlyDisplay.value = settings.hourly.toFixed(2) + ' 元/小时';
+    fields.itemName.value = settings.itemName;
+    fields.start.value = settings.start;
+    fields.end.value = settings.end;
+    fields.breakStart.value = settings.breakStart;
+    fields.breakEnd.value = settings.breakEnd;
+    fields.itemPrice.value = settings.itemPrice;
+
+    var sh = shift();
+    fields.paid.value = (sh.paidSec / 3600).toFixed(2) + ' 小时';
+
+    daysEl.innerHTML = '';
+    for (var i = 0; i < 7; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'day';
+      b.textContent = WEEK[i].replace('周', '');
+      b.setAttribute('aria-pressed', settings.weekdays.indexOf(i) >= 0 ? 'true' : 'false');
+      b.dataset.day = String(i);
+      daysEl.appendChild(b);
+    }
+  }
+
+  /* 按「计算方式」把输入值折算成时薪（核心计算始终只用 settings.hourly） */
+  function deriveHourly() {
+    var mode = settings.payMode;
+    var val = parseFloat(fields.pay.value);
+    if (isNaN(val) || val < 0) return 0;
+    var paidH = paidHoursFromFields();
+    if (paidH <= 0) return 0;
+    if (mode === 'month') return val / 21.75 / paidH;
+    if (mode === 'day') return val / paidH;
+    if (mode === 'week') return val / (5 * paidH);
+    return val;
+  }
+
+  function paidHoursFromFields() {
+    var s = toSec(fields.start.value);
+    var e = toSec(fields.end.value);
+    var b = Math.max(0, toSec(fields.breakEnd.value) - toSec(fields.breakStart.value));
+    return Math.max(0, (e - s - b)) / 3600;
+  }
+
+  function readForm() {
+    var price = parseFloat(fields.itemPrice.value);
+
+    settings.payMode = fields.paymode.value || 'hourly';
+    var val = parseFloat(fields.pay.value);
+    if (!isNaN(val) && val >= 0) {
+      settings.payInput = val;
+      var h = deriveHourly();
+      if (h > 0) settings.hourly = h;
+    }
+    if (!isNaN(price) && price >= 0) settings.itemPrice = price;
+
+    if (validTime(fields.start.value) && validTime(fields.end.value) &&
+        toMin(fields.end.value) > toMin(fields.start.value)) {
+      settings.start = fields.start.value;
+      settings.end = fields.end.value;
+    }
+    if (validTime(fields.breakStart.value)) settings.breakStart = fields.breakStart.value;
+    if (validTime(fields.breakEnd.value)) settings.breakEnd = fields.breakEnd.value;
+
+    var name = String(fields.itemName.value || '').trim();
+    if (name) settings.itemName = name.slice(0, 12);
+
+    settings.weekdays = [];
+    var on = daysEl.querySelectorAll('[aria-pressed="true"]');
+    for (var i = 0; i < on.length; i++) settings.weekdays.push(Number(on[i].dataset.day));
+
+    saveSettings();
+    fillForm();
+    render();
+  }
+
+  function openDrawer() {
+    toggle.setAttribute('aria-expanded', 'true');
+    panel.classList.add('open');
+    panel.setAttribute('aria-hidden', 'false');
+    panel.setAttribute('aria-modal', 'true');
+    overlay.hidden = false;
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () { overlay.classList.add('show'); });
+    } else {
+      overlay.classList.add('show');
+    }
+    fillForm();
+    if (fields.pay && fields.pay.focus) fields.pay.focus();
+  }
+
+  function closeDrawer() {
+    toggle.setAttribute('aria-expanded', 'false');
+    panel.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+    panel.removeAttribute('aria-modal');
+    overlay.classList.remove('show');
+    setTimeout(function () { overlay.hidden = true; }, 240);
+  }
+
+  toggle.addEventListener('click', function () {
+    if (panel.classList.contains('open')) closeDrawer();
+    else openDrawer();
+  });
+  if (drawerClose) drawerClose.addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && panel.classList.contains('open')) closeDrawer();
+  });
+
+  ['paymode', 'pay', 'itemName', 'start', 'end', 'breakStart', 'breakEnd', 'itemPrice'].forEach(function (key) {
+    fields[key].addEventListener('change', readForm);
+  });
+
+  daysEl.addEventListener('click', function (event) {
+    var btn = event.target.closest('.day');
+    if (!btn) return;
+    var pressed = btn.getAttribute('aria-pressed') === 'true';
+    btn.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+    readForm();
+  });
+
+  $('reset').addEventListener('click', function () {
+    settings = {};
+    for (var k in DEFAULTS) settings[k] = DEFAULTS[k];
+    saveSettings();
+    fillForm();
+    render();
+  });
+
+  el.punch.addEventListener('click', onPunch);
+
+  /* ---- 主题：跟随系统 / 日间 / 夜间 ---- */
+  var THEME_KEY = 'timer.theme';
+  var themeBtns = [].slice.call(document.querySelectorAll('.theme-btn'));
+  var metaTheme = $('themeColor');
+  var mqDark = window.matchMedia
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : { matches: false, addEventListener: function () {} };
+
+  function loadTheme() {
+    try {
+      var v = localStorage.getItem(THEME_KEY);
+      if (v === 'system' || v === 'light' || v === 'dark') return v;
+    } catch (e) {}
+    return 'system';
+  }
+
+  var theme = loadTheme();
+
+  function isDark() {
+    return theme === 'dark' || (theme === 'system' && mqDark.matches);
+  }
+
+  function applyTheme() {
+    var root = document.documentElement;
+    if (theme === 'system') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', theme);
+
+    if (metaTheme) metaTheme.content = isDark() ? '#151514' : '#faf9f7';
+
+    for (var i = 0; i < themeBtns.length; i++) {
+      themeBtns[i].setAttribute(
+        'aria-pressed',
+        themeBtns[i].dataset.themeOpt === theme ? 'true' : 'false'
+      );
+    }
+  }
+
+  themeBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      theme = btn.dataset.themeOpt;
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      applyTheme();
+    });
+  });
+
+  /* 跟随系统模式下，系统偏好变化时同步主题色 */
+  if (typeof mqDark.addEventListener === 'function') {
+    mqDark.addEventListener('change', applyTheme);
+  }
+
+  applyTheme();
+
+  fillForm();
+  render();
+  window.setInterval(render, 500);
+
+  /* 供测试/调试读取当前计算结果 */
+  window.TIMER = {
+    compute: function () { return compute(currentTime()); },
+    settings: function () { return settings; }
+  };
+})();
+</script>
+</body>
+</html>
