@@ -9,14 +9,24 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" id="themeColor" content="#faf9f7">
 <script>
+  /* 域名决定“两种生活”：on.fj.kg = 上班，off.fs.kg = 下班；其余（本地预览等）默认上班。
+     早应用，避免首帧主题色闪一下。 */
+  try {
+    var __h = (location.hostname || '').toLowerCase();
+    /* 本地测试：?host=off.fs.kg / ?host=on.fj.kg 覆盖真实域名 */
+    var __over = '';
+    try { __over = new URLSearchParams(location.search).get('host') || ''; } catch (e2) {}
+    if (__over) __h = __over.toLowerCase();
+    document.documentElement.setAttribute('data-mode', __h.indexOf('off.fs') >= 0 ? 'off' : 'work');
+  } catch (e) {}
   /* 主题早应用：选了 日间/夜间 时避免首帧白闪（localStorage 被禁用时静默忽略） */
   try {
     var __t = localStorage.getItem('timer.theme');
     if (__t === 'light' || __t === 'dark') document.documentElement.setAttribute('data-theme', __t);
   } catch (e) {}
 </script>
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" href="assets/favicon.svg">
+<link rel="icon" id="favicon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" id="faviconApple" href="assets/favicon.svg">
 
 <style>
   :root {
@@ -223,7 +233,7 @@
   .theme-btn:focus-visible { outline: 2px solid var(--bar); outline-offset: 2px; }
 
   /* ---- 主体 ---- */
-  .body { padding: 1rem .95rem 1.15rem; }
+  .body { padding: 1rem .95rem 1.35rem; }
 
   .clock {
     font-family: var(--mono);
@@ -287,6 +297,28 @@
     font-variant-numeric: tabular-nums;
   }
   .rate b { color: var(--ink-2); font-weight: 600; }
+
+  /* Slogan：左侧强调色竖线 + 大写 eyebrow + 正文句，与左对齐正文同轴线 */
+  .slogan {
+    margin: 0 0 1.05rem;
+    padding: .06rem 0 .06rem .66rem;
+    border-left: 2px solid var(--money);
+    line-height: 1.42;
+  }
+  .slogan__lead {
+    display: block;
+    margin-bottom: .18rem;
+    font-size: .63rem;
+    font-weight: 700;
+    letter-spacing: .17em;
+    text-transform: uppercase;
+    color: var(--money);
+  }
+  .slogan__rest {
+    display: block;
+    font-size: .8rem;
+    color: var(--ink-2);
+  }
 
   .quip {
     margin: .7rem 0 0;
@@ -399,6 +431,105 @@
     font-variant-numeric: tabular-nums;
   }
   .facts b { color: var(--ink-2); font-weight: 600; }
+
+  /* ---- 卡片底部：蚂蚁搬家（仅“上班中”显示，低调慢速）---- */
+  .ants {
+    position: relative;
+    height: 50px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    border-top: 1px solid transparent;
+    background: transparent;
+    transition: max-height .35s ease, opacity .35s ease, border-color .35s ease;
+  }
+  .ants.ants--on {
+    max-height: 50px;
+    opacity: 1;
+    border-top-color: var(--line-2);
+  }
+  .ants__track {
+    display: flex;
+    width: max-content;
+    height: 100%;
+    padding-top: 7px; /* 抵消金币在蚂蚁头顶伸出的 7px，使上下留白一致 */
+    align-items: center;
+    animation: ants-march 44s linear infinite;
+    will-change: transform;
+  }
+  @keyframes ants-march {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .ants__run {
+    display: flex;
+    align-items: center;
+    gap: 0; /* 间距改由每只蚂蚁的 margin-right 随机，做出疏密不一的蚁群 */
+  }
+  /* 整体：起伏 + 轻微左右蹭动；--bob/--phase 每只蚂蚁随机，避免整排同步 */
+  .ant {
+    position: relative;
+    display: block;
+    width: 30px;
+    height: 19px;
+    color: var(--muted);
+    animation: ant-bob var(--bob, 1.05s) ease-in-out infinite;
+    animation-delay: var(--phase, 0s);
+    will-change: transform;
+    scale: var(--scale, 1);      /* 每只体型略有大小，更像一群活物 */
+    translate: 0 var(--y, 0px);  /* 错落的竖直基线 */
+  }
+  @keyframes ant-bob {
+    0%   { transform: translate(.35px, .9px) rotate(-1.2deg); }
+    30%  { transform: translate(-.45px, -1.1px) rotate(.5deg); }
+    65%  { transform: translate(.5px, -.3px) rotate(1.1deg); }
+    100% { transform: translate(.35px, .9px) rotate(-1.2deg); }
+  }
+  .ant__bug { display: block; width: 100%; height: 100%; opacity: .68; }
+
+  /* 腿：前→中→后错相摆动，形成依次落脚的步态（而不是三条腿同摆） */
+  .ant__leg {
+    transform-box: fill-box;
+    transform-origin: 50% 0%;
+    animation: leg-swing var(--leg, .58s) ease-in-out infinite;
+    animation-delay: var(--phase, 0s);
+  }
+  .ant__leg--m { animation-delay: calc(var(--phase, 0s) - var(--leg, .58s) * .33); }
+  .ant__leg--h { animation-delay: calc(var(--phase, 0s) - var(--leg, .58s) * .66); }
+  @keyframes leg-swing {
+    0%   { transform: rotate(-11deg); }
+    42%  { transform: rotate(10deg); }
+    58%  { transform: rotate(10deg); } /* 落脚时稍停，去掉机械感 */
+    100% { transform: rotate(-11deg); }
+  }
+
+  /* 触角：轻轻抖动，像在探路 */
+  .ant__feel {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: feel-wiggle calc(var(--leg, .58s) * 1.7) ease-in-out infinite;
+    animation-delay: var(--phase, 0s);
+  }
+  @keyframes feel-wiggle {
+    0%, 100% { transform: rotate(-7deg); }
+    50%      { transform: rotate(9deg); }
+  }
+
+  .ant__load {
+    position: absolute;
+    top: -7px;
+    left: 42%;
+    width: 11px;
+    height: 11px;
+    color: var(--money);
+    opacity: .82;
+    animation: ant-carry calc(var(--bob, 1.05s) * .8) ease-in-out infinite;
+    animation-delay: var(--phase, 0s);
+  }
+  @keyframes ant-carry {
+    0%, 100% { transform: translate(-50%, 0) rotate(-2deg); }
+    50%      { transform: translate(-50%, -2px) rotate(2deg); }
+  }
 
   /* ---- 设置：右侧抽屉 ---- */
   .overlay {
@@ -597,7 +728,7 @@
       <span class="bar__icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><rect x="2.6" y="7.2" width="18.8" height="12.6" rx="2.6"/><path d="M8.8 7.2V5.6a1.6 1.6 0 0 1 1.6-1.6h3.2a1.6 1.6 0 0 1 1.6 1.6v1.6"/><path d="M2.6 12.8h18.8"/></svg>
       </span>
-      <span class="bar__title">上班计时器</span>
+      <span class="bar__title" id="barTitle">上班计时器</span>
 
       <div class="bar__tools">
         <div class="themes" role="group" aria-label="主题">
@@ -621,12 +752,13 @@
     </div>
 
     <div class="body">
+      <p class="slogan" id="slogan"></p>
       <p class="clock" id="clock">—</p>
 
       <h1 class="state" id="state">—</h1>
       <p class="countdown" id="countdown"></p>
 
-      <p class="label">今日已赚</p>
+      <p class="label" id="earnedLabel">今日已赚</p>
       <p class="money" id="earned">¥0.0000</p>
       <p class="rate">当前赚钱速度 <b id="rate">¥0.0000</b> / 秒</p>
 
@@ -652,6 +784,10 @@
         今日满勤可得 <b id="full">¥0.00</b>
       </p>
     </div>
+
+    <footer class="ants" id="ants" aria-hidden="true">
+      <div class="ants__track" id="ants-track"></div>
+    </footer>
 
     <div class="overlay" id="overlay" hidden></div>
     <aside class="drawer" id="settings" aria-hidden="true" aria-label="设置" aria-modal="false">
@@ -974,6 +1110,7 @@
   var el = {
     clock: $('clock'),
     state: $('state'),
+    ants: $('ants'),
     countdown: $('countdown'),
     earned: $('earned'),
     rate: $('rate'),
@@ -987,7 +1124,10 @@
     month: $('month'),
     hourly: $('hourly'),
     full: $('full'),
-    confetti: $('confetti')
+    confetti: $('confetti'),
+    barTitle: $('barTitle'),
+    earnedLabel: $('earnedLabel'),
+    slogan: $('slogan')
   };
 
   /* 动效状态：B 金额进位脉冲、D 目标达成庆祝 */
@@ -1001,7 +1141,10 @@
   function burstConfetti() {
     var box = el.confetti;
     if (!box || prefersReduced()) return;
-    var colors = ['#f5783a', '#1f4fd8', '#c2410c', '#5b8cff', '#2bb673'];
+    /* 纸屑配色跟随“两种生活”：上班偏橙蓝，下班偏绿 */
+    var colors = MODE === 'off'
+      ? ['#2bb673', '#1f9e8a', '#34d399', '#3ecf8e', '#1f9e8a']
+      : ['#f5783a', '#1f4fd8', '#c2410c', '#5b8cff', '#2bb673'];
     for (var i = 0; i < 14; i++) {
       var p = document.createElement('i');
       p.className = 'confetti__p';
@@ -1040,16 +1183,21 @@
     el.state.textContent = STATE_TEXT[r.state];
     el.state.classList.toggle('state--rest', r.state === 'rest');
 
+    /* 蚂蚁搬家：仅在“上班中”显示，其余状态（未上班/休息/下班/已打卡）收起 */
+    el.ants.classList.toggle('ants--on', r.state === 'working');
+
+    var MT = MODE_TEXT[MODE];
+
     if (r.state === 'before') {
-      el.countdown.innerHTML = '距离上班还有 <b>' + duration(r.remainSec) + '</b>';
+      el.countdown.innerHTML = MT.cdBefore(duration(r.remainSec));
     } else if (r.state === 'working') {
-      el.countdown.innerHTML = '距离下班还有 <b>' + duration(r.remainSec) + '</b>';
+      el.countdown.innerHTML = MT.cdWorking(duration(r.remainSec));
     } else if (r.state === 'over') {
-      el.countdown.innerHTML = '已过下班时间 <b>' + duration(r.remainSec) + '</b>';
+      el.countdown.innerHTML = MT.cdOver(duration(r.remainSec));
     } else if (r.state === 'done') {
-      el.countdown.textContent = '打卡下班，明天见。';
+      el.countdown.textContent = MT.cdDone;
     } else {
-      el.countdown.textContent = '今天不在排班里，好好放松。';
+      el.countdown.textContent = MT.cdRest;
     }
 
     el.earned.textContent = money(r.earned);
@@ -1088,11 +1236,12 @@
     el.hourly.textContent = '¥' + settings.hourly.toFixed(2);
     el.full.textContent = '¥' + r.dayPay.toFixed(2);
 
-    if (punch.end) el.punch.textContent = '撤销打卡';
-    else if (punch.start) el.punch.textContent = '下班打卡';
-    else if (r.state === 'before') el.punch.textContent = '提前开工';
-    else if (r.state === 'rest') el.punch.textContent = '今天也上班';
-    else el.punch.textContent = '下班打卡';
+    var PT = MODE_TEXT[MODE].punch;
+    if (punch.end) el.punch.textContent = PT.done;
+    else if (punch.start) el.punch.textContent = PT.working;
+    else if (r.state === 'before') el.punch.textContent = PT.before;
+    else if (r.state === 'rest') el.punch.textContent = PT.rest;
+    else el.punch.textContent = PT.other;
   }
 
   /* ---- 交互：打卡（只影响今天的账，不改排班） ---- */
@@ -1310,6 +1459,55 @@
 
   var theme = loadTheme();
 
+  /* ---- 域名双生：on.fj.kg=上班，off.fs.kg=下班（data-mode 由 head 早应用写入）---- */
+  var MODE = document.documentElement.getAttribute('data-mode') === 'off' ? 'off' : 'work';
+
+  /* 两种生活的文案与强调色（light/dark 各一套） */
+  var MODE_TEXT = {
+    work: {
+      title: '上班计时器 — 看着钱一秒一秒长出来',
+      desc:  '上班计时器：按排班和时薪实时计算今日已赚、工时进度、本月累计，以及距离下班还有多久。',
+      bar: '上班计时器',
+      slogan: '<span class="slogan__lead">Work ON.</span><span class="slogan__rest">Work doesn’t have to be everything.</span>',
+      earned: '今日已赚',
+      cdBefore:  function (s) { return '距离上班还有 <b>' + s + '</b>'; },
+      cdWorking: function (s) { return '距离下班还有 <b>' + s + '</b>'; },
+      cdOver:    function (s) { return '已过下班时间 <b>' + s + '</b>'; },
+      cdDone:    '打卡下班，明天见。',
+      cdRest:    '今天不在排班里，好好放松。',
+      punch: { done: '撤销打卡', working: '下班打卡', before: '提前开工', rest: '今天也上班', other: '下班打卡' }
+    },
+    off: {
+      title: '下班计时器 — 上班归上班，生活也是生活',
+      desc:  '下班计时器：同一套页面，换个域名就是另一种活法——今天赚的已经落袋，剩下的时间属于你自己。',
+      bar: '下班计时器',
+      slogan: '<span class="slogan__lead">Life ON.</span><span class="slogan__rest">Work doesn’t have to be everything.</span>',
+      earned: '今日已赚（落袋安心花）',
+      cdBefore:  function (s) { return '离开工还有 <b>' + s + '</b>，再撑撑'; },
+      cdWorking: function (s) { return '再忍忍，还有 <b>' + s + '</b> 就下班'; },
+      cdOver:    function (s) { return '已经到点啦，磨蹭了 <b>' + s + '</b>'; },
+      cdDone:    '已打卡下班，去享受生活。',
+      cdRest:    '今天不上班，彻底放松。',
+      punch: { done: '撤回打卡', working: '提前溜了', before: '假装开工', rest: '今天也休假', other: '提前溜了' }
+    }
+  };
+
+  var ACCENT = {
+    work: { light: { money:'#c2410c', bar:'#1f4fd8', glow:'rgba(31,79,216,.10)' },
+            dark:  { money:'#f5783a', bar:'#5b8cff', glow:'rgba(91,140,255,.12)' } },
+    off:  { light: { money:'#1f9e8a', bar:'#2bb673', glow:'rgba(43,182,115,.12)' },
+            dark:  { money:'#34d399', bar:'#2bb673', glow:'rgba(43,182,115,.16)' } }
+  };
+
+  function applyModeAccent() {
+    var pal = ACCENT[MODE] && ACCENT[MODE][isDark() ? 'dark' : 'light'];
+    if (!pal) return;
+    var s = document.documentElement.style;
+    s.setProperty('--money', pal.money);
+    s.setProperty('--bar', pal.bar);
+    s.setProperty('--bg-glow', pal.glow);
+  }
+
   function isDark() {
     return theme === 'dark' || (theme === 'system' && mqDark.matches);
   }
@@ -1320,6 +1518,8 @@
     else root.setAttribute('data-theme', theme);
 
     if (metaTheme) metaTheme.content = isDark() ? '#151514' : '#faf9f7';
+
+    applyModeAccent();
 
     for (var i = 0; i < themeBtns.length; i++) {
       themeBtns[i].setAttribute(
@@ -1345,8 +1545,71 @@
   applyTheme();
 
   fillForm();
+  /* ---- 域名双生：套用“两种生活”的标题/描述/标题栏/标签 ---- */
+  function initMode() {
+    var MT = MODE_TEXT[MODE];
+    document.title = MT.title;
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.content = MT.desc;
+    if (el.barTitle) el.barTitle.textContent = MT.bar;
+    if (el.earnedLabel) el.earnedLabel.textContent = MT.earned;
+    if (el.slogan) el.slogan.innerHTML = MT.slogan;
+    /* 标签图标也随生活切换：上班钟表 / 下班月亮 */
+    var icon = MODE === 'off' ? 'assets/favicon-off.svg' : 'assets/favicon.svg';
+    var fi = document.getElementById('favicon');
+    var fa = document.getElementById('faviconApple');
+    if (fi) fi.href = icon;
+    if (fa) fa.href = icon;
+  }
+  initMode();
+
   render();
   window.setInterval(render, 500);
+
+  /* ---- 卡片底部：蚂蚁搬家（纯装饰；JS 不可用时留空）---- */
+  (function buildAnts() {
+    var track = $('ants-track');
+    if (!track) return;
+
+    var BUG = '<svg class="ant__bug" viewBox="0 0 32 20" aria-hidden="true">' +
+      '<g fill="currentColor">' +
+        '<circle cx="9.4" cy="9" r="2.7"/>' +
+        '<ellipse cx="16.2" cy="9.5" rx="2.8" ry="2.4"/>' +
+        '<ellipse cx="23.6" cy="9.7" rx="4.4" ry="3.4"/>' +
+      '</g>' +
+      '<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path class="ant__feel" d="M7.6 7.2 4.3 4.2M10.4 6.9 9 3.1"/>' +
+        '<path class="ant__leg ant__leg--f" d="M14.2 11.6 10.6 16.6"/>' +
+        '<path class="ant__leg ant__leg--m" d="M16.6 11.8 16.2 17"/>' +
+        '<path class="ant__leg ant__leg--h" d="M19.6 11.5 22.6 15.8"/>' +
+      '</g>' +
+      '</svg>';
+
+    var LOAD = '<svg class="ant__load" viewBox="0 0 14 14" aria-hidden="true">' +
+      '<circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
+      '<circle cx="7" cy="7" r="2" fill="currentColor"/>' +
+      '</svg>';
+
+    var PER_RUN = 14;
+    var run = '';
+    for (var i = 0; i < PER_RUN; i++) {
+      /* 每只蚂蚁独立的步频、相位、体型与基线：整排不重样，像一群活的在走 */
+      var bob = (0.9 + Math.random() * 0.5).toFixed(2);
+      var leg = (0.52 + Math.random() * 0.16).toFixed(2);
+      var phase = (-Math.random() * 1.6).toFixed(2);
+      var scale = (0.85 + Math.random() * 0.28).toFixed(2);
+      var y = (Math.random() * 5 - 2.5).toFixed(1);
+      /* 间距疏密不一：多数 12–38px，约 1/4 概率挤成一簇 2–7px；最后一只固定 24px 作接缝，保证无缝循环 */
+      var gap = Math.random() < 0.25 ? (2 + Math.random() * 5) : (12 + Math.random() * 26);
+      if (i === PER_RUN - 1) gap = 24;
+      run += '<span class="ant" style="--bob:' + bob + 's;--leg:' + leg + 's;--phase:' + phase + 's;' +
+             '--scale:' + scale + ';--y:' + y + 'px;margin-right:' + gap.toFixed(1) + 'px">' +
+             LOAD + BUG + '</span>';
+    }
+    track.innerHTML =
+      '<span class="ants__run">' + run + '</span>' +
+      '<span class="ants__run" aria-hidden="true">' + run + '</span>';
+  })();
 
   /* 供测试/调试读取当前计算结果 */
   window.TIMER = {
