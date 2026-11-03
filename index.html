@@ -22,7 +22,10 @@
 
   /* 主题早应用：选了 日间/夜间 时避免首帧白闪（localStorage 被禁用时静默忽略） */
   var __t = null;
-  try { __t = localStorage.getItem('timer.theme'); } catch (e) {}
+  try {
+    __t = localStorage.getItem('timer.theme.' + __mode);
+    if (__t == null) __t = localStorage.getItem('timer.theme'); /* 兼容升级前未区分模式的共享键 */
+  } catch (e) {}
   if (__t === 'light' || __t === 'dark') document.documentElement.setAttribute('data-theme', __t);
 
   /* 强调色早应用：在 body 解析前就把“两种生活”的强调色写上行内，
@@ -895,8 +898,19 @@
 (function () {
   'use strict';
 
-  var SETTINGS_KEY = 'timer.settings.v1';
-  var PUNCH_KEY = 'timer.punch.v1';
+  /* 两种生活各自独立的存储命名空间：即便同 origin（如本地 ?host= 预览），
+     上班 / 下班的主题、设置、打卡状态也不互通 */
+  function modeSuffix() {
+    return document.documentElement.getAttribute('data-mode') === 'off' ? 'off' : 'work';
+  }
+  function storageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function storageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  /* 优先读按模式隔离的键（timer.x.work / timer.x.off），缺失时回退旧版共享键，避免升级丢数据 */
+  function readKey(base) { var v = storageGet(base + '.' + modeSuffix()); return v !== null ? v : storageGet(base); }
+  function writeKey(base, v) { storageSet(base + '.' + modeSuffix(), v); }
+
+  var SETTINGS_BASE = 'timer.settings.v1';
+  var PUNCH_BASE = 'timer.punch.v1';
 
   var DEFAULTS = {
     hourly: 17.24,
@@ -947,7 +961,7 @@
     var out = {};
     for (var k in DEFAULTS) out[k] = DEFAULTS[k];
     try {
-      var raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+      var raw = JSON.parse(readKey(SETTINGS_BASE) || 'null');
       if (raw && typeof raw === 'object') {
         if (typeof raw.hourly === 'number' && raw.hourly >= 0) out.hourly = raw.hourly;
         if (typeof raw.itemName === 'string' && raw.itemName.trim()) out.itemName = raw.itemName.slice(0, 12);
@@ -974,12 +988,12 @@
   }
 
   function saveSettings() {
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+    try { writeKey(SETTINGS_BASE, JSON.stringify(settings)); } catch (e) {}
   }
 
   function loadPunch(today) {
     try {
-      var raw = JSON.parse(localStorage.getItem(PUNCH_KEY) || 'null');
+      var raw = JSON.parse(readKey(PUNCH_BASE) || 'null');
       if (raw && raw.date === today) {
         return { date: today, start: raw.start || null, end: raw.end || null };
       }
@@ -988,7 +1002,7 @@
   }
 
   function savePunch() {
-    try { localStorage.setItem(PUNCH_KEY, JSON.stringify(punch)); } catch (e) {}
+    try { writeKey(PUNCH_BASE, JSON.stringify(punch)); } catch (e) {}
   }
 
   var settings = loadSettings();
@@ -1474,8 +1488,8 @@
 
   el.punch.addEventListener('click', onPunch);
 
-  /* ---- 主题：跟随系统 / 日间 / 夜间 ---- */
-  var THEME_KEY = 'timer.theme';
+  /* ---- 主题：跟随系统 / 日间 / 夜间（按模式隔离存储）---- */
+  var THEME_BASE = 'timer.theme';
   var themeBtns = [].slice.call(document.querySelectorAll('.theme-btn'));
   var metaTheme = $('themeColor');
   var mqDark = window.matchMedia
@@ -1484,7 +1498,7 @@
 
   function loadTheme() {
     try {
-      var v = localStorage.getItem(THEME_KEY);
+      var v = readKey(THEME_BASE);
       if (v === 'system' || v === 'light' || v === 'dark') return v;
     } catch (e) {}
     return 'system';
@@ -1565,7 +1579,7 @@
   themeBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
       theme = btn.dataset.themeOpt;
-      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      try { writeKey(THEME_BASE, theme); } catch (e) {}
       applyTheme();
     });
   });
