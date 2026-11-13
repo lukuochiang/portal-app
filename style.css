@@ -518,3 +518,46 @@ code {
   .grid { gap: 1rem 1.1rem; }
   .status-line { font-size: .76rem; }
 }
+
+/* ==========================================================================
+   升级层：深色插画底 / 卡片强调条 / 键盘焦点 / 错落入场
+   追加式，不改动上方既有布局与「只位移」入场约定
+   ========================================================================== */
+
+/* 深色下插画底原先漏覆盖，导致浅米色与深色卡片割裂 */
+[data-theme="dark"] { --canvas: #22221f; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --canvas: #22221f; }
+}
+
+/* 卡片顶部橙色强调条：呼应「目前暂停营业」标签与 favicon */
+.card { position: relative; }
+.accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--orange), color-mix(in srgb, var(--orange) 30%, transparent));
+  border-radius: var(--radius) var(--radius) 0 0;
+  pointer-events: none;
+}
+
+/* 导航键盘焦点改为可见轮廓（原来 :focus-visible 设了 outline: none） */
+.nav a:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* 招聘卡技能标签的轻微层次 */
+.chip { transition: border-color .2s ease, background-color .2s ease; }
+.chip:hover { border-color: var(--orange); }
+
+/* 入场层级扩充：更多错落，仍只位移不改透明度 */
+.d4 { animation-delay: .26s; }
+.d5 { animation-delay: .34s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chip { transition: none; }
+}
