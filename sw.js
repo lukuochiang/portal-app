@@ -1,7 +1,10 @@
 /* 极简离线壳：缓存应用骨架，导航走 network-first（保证 ?host= 等动态参数不串），
    静态资源走 cache-first。不支持 Service Worker 的环境直接忽略本文件。 */
-const CACHE = 'timer-hub-v1';
-const SHELL = ['./', 'index.html', 'assets/favicon.svg', 'manifest.webmanifest'];
+const CACHE = 'timer-hub-v2';
+/* 拆分后 index.html 只引用这两个文件；必须一起预缓存，否则离线回退到新 HTML 时
+   CSS/JS 走 cache-first 未命中 → 裸奔。新增静态资源时记得同步这里并 bump CACHE。 */
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js',
+               'assets/favicon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
