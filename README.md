@@ -26,7 +26,8 @@
 - 换算在**前端实时完成**（`prices × rate[local] / rate[target]`），支持切换显示币种；参考站只显示服务端算好的单一人民币值。
 - 增加地区/币种筛选框，以及仓库约定的三态主题（`prefers-color-scheme` + 手动切换 + 首屏防闪）。
 - 导出图片用原生 Canvas 绘制，不引入 html2canvas。
-- **紧凑视口布局**：头部压成两行（品牌 + 标题 + 主题 / 数据说明 + 工具），去掉大标题留白与分隔线；第二行的数据说明与工具**居中成组**，避免宽屏下被两端推开、中间留出一大块空洞。整个页面按 `100svh` 分栏，标题卡与页脚占固定高度、表格占满剩余视口，**页面本身不滚动**，只有表格内部滚动。内容列固定 `max-width: 1200px` 居中，避免超宽屏把表格列拉散、影响可读性。桌面 1440×1000 可一次看到约 17 行数据，窗口越高显示越多。
+- **紧凑视口布局**：头部压成两行（品牌 + 标题 + 主题 / 数据说明 + 工具），去掉大标题留白与分隔线；第二行的数据说明与工具**居中成组**，避免宽屏下被两端推开、中间留出一大块空洞。整个页面按 `100svh` 分栏，标题卡固定高度、页脚吸底，**页面本身不滚动**，只有表格内部滚动。表格卡片撑满剩余视口，行高不写死：`app.js` 的 `fitRows()` 按「(表格可视高度 − 表头高度) ÷ `--visible-rows`」反算 `--row-h` 并写到 `:root` 上，因此任何视口都恰好露出 10 行，且第 10 行底边与卡片底边齐平、下方不再留空白。视口或容器尺寸变化时由 `ResizeObserver` 与实际 `resize` 事件重新校正；首次渲染时 `setView('ready')` 之后立即计算一次。头部加高到约 124px（内边距 20px、行距 14px、控件 34px），标题 22px。内容列固定 `max-width: 1200px` 居中，避免超宽屏把表格列拉散、影响可读性。
+- **表格可读性**：深色下仅靠边框无法分开十几行数据，因此 `tbody` 加了斑马纹（`--row-alt`，与 `--card` 拉开一档明度）；价格列**右对齐**并统一 `font-variant-numeric: tabular-nums`，金额按末位对齐便于纵向比较；每个价格格形成三级层次 —— 主价 15px/700、币种代码 10px/700 大写宽字距、换算价 11px/500，三层在字号、字重、字距上都拉开差距；表头用 11px/700 全大写 + `.07em` 字距做成「标签层」，与 14.5px/600 的国名、15px/700 的主价区分开（手机端国名降到 13.5px 以免「Republic of Korea」换行）；`Currency` 列右侧一条 hairline（`--line-soft`）把「国名 + 币种」标识区与「容量价格」数值区分开；最低价格整格用 `--green-soft` 打底、`Best` 徽章改成胶囊并用主题化的 `--badge-ink` 文字色（浅色白字 / 深色深绿字，保证小字号对比度）；未排序列的 `⇅` 降到 30% 透明度，只有悬停或当前排序列才完全显示。
 
 ## 文件结构
 
@@ -111,7 +112,7 @@ python3 -m http.server 8000
 ## 验收清单
 
 - [ ] 桌面端 1440px：标题卡 + 表格卡 + 页脚完整，`sticky` 表头在纵向滚动时固定，页面无横向滚动条
-- [ ] `document.scrollHeight == innerHeight`：页面本身不滚动，表格占满剩余视口高度；1440×1000 下可见约 17 行
+- [ ] `document.scrollHeight == innerHeight`：页面本身不滚动，表格占满剩余视口高度；表格可视区恒定露出 10 行（`--visible-rows`），其余数据表格内滚动
 - [ ] 手机端 390px：工具区换行不溢出，表格在容器内横向滚动、国名列固定可见，页面无横向滚动条
 - [ ] 数据抓取：HTTP 下成功渲染 67 行；`?src=` 指向不存在的地址时进入 `Error` 态，点 `Try Again` 可恢复
 - [ ] 货币换算：切换 `Display in` 后副行数值按汇率变化；排序结果与 Best 数量保持不变
@@ -128,6 +129,6 @@ Vercel：Framework Preset `Other`，Root Directory `icp`，Build / Output 留空
 ## 修改文案与配色
 
 - 文案（标题、副标、控件标签、页脚）在 `index.html`；数据源与导出文件名在 `app.js` 顶部；导出水印文字在 `app.js` 的 `drawImage()`。
-- 浅色变量在 `styles.css` 的 `:root`，深色在 `[data-theme="dark"]` 与 `@media (prefers-color-scheme: dark)` 两块（**两处需同步**）；主蓝 `--blue` / `--blue-bright`、最低价绿 `--green` / `--green-soft`。页面高度、标题卡间距、表格行高分别在 `.shell` / `.hero` / `.grid th, .grid td`，手机断点在 `@media (max-width: 720px)`。
+- 浅色变量在 `styles.css` 的 `:root`，深色在 `[data-theme="dark"]` 与 `@media (prefers-color-scheme: dark)` 两块（**两处需同步**）；主蓝 `--blue` / `--blue-bright`、最低价绿 `--green` / `--green-soft` / `--badge-ink`，以及三档边框 `--line` / `--line-soft` / `--line-strong` 与斑马纹 `--row-alt`。页面高度、标题卡间距分别在 `.shell` / `.hero`；表格可视行数由 `--visible-rows` 控制（改数字即可改一屏行数），`--row-h` 只是首屏前的初始值、运行时由 `fitRows()` 反算覆盖，表头高 `--head-h` 仍由 CSS 决定；手机断点在 `@media (max-width: 720px)`。
 - 默认币种、默认排序列在 `app.js` 的 `state`；可选显示币种在 `pricing.js` 的 `DISPLAY_CURRENCIES`；容量档位在 `pricing.js` 的 `TIERS` 与 `data/prices.json` 的 `meta.tiers`（三处需一致）。
 - 收录的地区名单与 ISO 映射在 `tools/refresh.mjs` 的 `REGIONS`。

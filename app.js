@@ -21,6 +21,8 @@
     retry: $('retryBtn'),
     headRow: $('headRow'),
     tbody: $('tbody'),
+    tableScroll: $('tableScroll'),
+    grid: $('grid'),
     currency: $('currencySelect'),
     search: $('searchInput'),
     refresh: $('refreshBtn'),
@@ -134,6 +136,7 @@
         buildHead();
         render();
         setView('ready');
+        fitRows();
         if (refreshing) toast('Data refreshed');
       })
       .catch(function (err) {
@@ -324,6 +327,43 @@
       (state.direction === 'asc' ? '↑ lowest first' : '↓ highest first');
     el.bestNote.textContent = 'Best = lowest price in ' + state.target;
   }
+
+  /* ---------- row fitting ---------- */
+
+  /* the table card stretches to fill the viewport, so the row height is
+     solved from the space actually left over: exactly VISIBLE_ROWS rows
+     sit on screen and no dead space is left under the table */
+  var VISIBLE_ROWS = 10;
+  var fitTimer;
+  var lastRowH = -1;
+
+  function fitRows() {
+    var scroll = el.tableScroll;
+    var head = el.grid ? el.grid.tHead : null;
+    if (!scroll || !head) return;
+    var avail = scroll.clientHeight - head.offsetHeight;
+    if (avail <= 0) return;
+    /* keep the fraction: VISIBLE_ROWS rows then add up to exactly the space
+       available, so neither a sliver of the next row nor a gap shows up */
+    var h = avail / VISIBLE_ROWS;
+    if (h < 36) h = 36;
+    h = Math.round(h * 100) / 100;
+    if (Math.abs(h - lastRowH) < 0.5) return;
+    lastRowH = h;
+    document.documentElement.style.setProperty('--row-h', h + 'px');
+  }
+
+  function scheduleFit() {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitRows, 80);
+  }
+
+  /* the card size also changes when the viewport settles after first paint,
+     so follow the element box rather than relying on resize alone */
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { fitRows(); }).observe(el.tableScroll);
+  }
+  window.addEventListener('resize', scheduleFit);
 
   /* ---------- share as image (plain canvas, no libraries) ---------- */
 
