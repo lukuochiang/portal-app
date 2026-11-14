@@ -26,13 +26,14 @@
 - 换算在**前端实时完成**（`prices × rate[local] / rate[target]`），支持切换显示币种；参考站只显示服务端算好的单一人民币值。
 - 增加地区/币种筛选框，以及仓库约定的三态主题（`prefers-color-scheme` + 手动切换 + 首屏防闪）。
 - 导出图片用原生 Canvas 绘制，不引入 html2canvas。
+- **紧凑视口布局**：头部压成两行（品牌 + 标题 + 主题 / 数据说明 + 工具），去掉大标题留白与分隔线；第二行的数据说明与工具**居中成组**，避免宽屏下被两端推开、中间留出一大块空洞。整个页面按 `100svh` 分栏，标题卡与页脚占固定高度、表格占满剩余视口，**页面本身不滚动**，只有表格内部滚动。内容列固定 `max-width: 1200px` 居中，避免超宽屏把表格列拉散、影响可读性。桌面 1440×1000 可一次看到约 17 行数据，窗口越高显示越多。
 
 ## 文件结构
 
 ```
 icp/
 ├── index.html          # 三态结构、标题卡、表格骨架、页脚；head 内联主题防闪脚本
-├── styles.css          # 视觉变量（浅/深两套）、卡片与密集表格、响应式、reduced-motion
+├── styles.css          # 视觉变量、紧凑标题卡、视口高度自适应、响应式、reduced-motion
 ├── pricing.js          # 纯函数：校验 / 换算 / 排序 / 最低价 / 格式化（浏览器与 Node 共用）
 ├── app.js              # fetch 数据、渲染、交互、Canvas 导出、主题
 ├── data/
@@ -110,6 +111,7 @@ python3 -m http.server 8000
 ## 验收清单
 
 - [ ] 桌面端 1440px：标题卡 + 表格卡 + 页脚完整，`sticky` 表头在纵向滚动时固定，页面无横向滚动条
+- [ ] `document.scrollHeight == innerHeight`：页面本身不滚动，表格占满剩余视口高度；1440×1000 下可见约 17 行
 - [ ] 手机端 390px：工具区换行不溢出，表格在容器内横向滚动、国名列固定可见，页面无横向滚动条
 - [ ] 数据抓取：HTTP 下成功渲染 67 行；`?src=` 指向不存在的地址时进入 `Error` 态，点 `Try Again` 可恢复
 - [ ] 货币换算：切换 `Display in` 后副行数值按汇率变化；排序结果与 Best 数量保持不变
@@ -126,6 +128,6 @@ Vercel：Framework Preset `Other`，Root Directory `icp`，Build / Output 留空
 ## 修改文案与配色
 
 - 文案（标题、副标、控件标签、页脚）在 `index.html`；数据源与导出文件名在 `app.js` 顶部；导出水印文字在 `app.js` 的 `drawImage()`。
-- 浅色变量在 `styles.css` 的 `:root`，深色在 `[data-theme="dark"]` 与 `@media (prefers-color-scheme: dark)` 两块（**两处需同步**）；主蓝 `--blue` / `--blue-bright`、最低价绿 `--green` / `--green-soft`。
+- 浅色变量在 `styles.css` 的 `:root`，深色在 `[data-theme="dark"]` 与 `@media (prefers-color-scheme: dark)` 两块（**两处需同步**）；主蓝 `--blue` / `--blue-bright`、最低价绿 `--green` / `--green-soft`。页面高度、标题卡间距、表格行高分别在 `.shell` / `.hero` / `.grid th, .grid td`，手机断点在 `@media (max-width: 720px)`。
 - 默认币种、默认排序列在 `app.js` 的 `state`；可选显示币种在 `pricing.js` 的 `DISPLAY_CURRENCIES`；容量档位在 `pricing.js` 的 `TIERS` 与 `data/prices.json` 的 `meta.tiers`（三处需一致）。
 - 收录的地区名单与 ISO 映射在 `tools/refresh.mjs` 的 `REGIONS`。

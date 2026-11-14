@@ -47,11 +47,15 @@
   <!-- content -->
   <main class="shell" id="shell" hidden>
     <section class="card hero">
-      <div class="hero__top">
+      <div class="hero__row">
         <span class="brand">
           <span class="brand__mark" aria-hidden="true"></span>
           ICP <span class="brand__sep">/</span> icp.fs.kg
         </span>
+        <div class="hero__heading">
+          <h1 class="hero__title">iCloud Storage Price Index</h1>
+          <span class="hero__subtitle">Find the best storage deal worldwide</span>
+        </div>
         <button class="theme-btn" id="themeBtn" type="button" data-mode="auto"
                 aria-label="Theme: follow system" title="Theme: follow system">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="theme-icon theme-icon--auto"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
@@ -61,12 +65,9 @@
         </button>
       </div>
 
-      <h1 class="hero__title">iCloud Storage Price Index</h1>
-      <p class="hero__subtitle">Find the best storage deal worldwide</p>
-
       <div class="hero__bar">
         <p class="meta-note">
-          Prices from public regional lists · updated <span id="pricesUpdated">—</span>
+          <span class="meta-note__prefix">Prices from public regional lists · </span>updated <span id="pricesUpdated">—</span>
           <span class="meta-note__sep">·</span>
           rates <span id="ratesUpdated">—</span>
         </p>
@@ -114,8 +115,7 @@
     </section>
 
     <footer class="footer">
-      <span>Static JSON · No tracking · served from <span id="hostName">—</span></span>
-      <span class="footer__hint">Prices are indicative. Verify on the official checkout page before subscribing.</span>
+      <span>Static JSON · No tracking · <span id="hostName">—</span> · Prices are indicative; verify on the official checkout page before subscribing.</span>
     </footer>
   </main>
 
