@@ -41,8 +41,8 @@
   };
 
   var THEME_KEY = 'icp.theme';
-  var THEME_MODES = ['auto', 'light', 'dark'];
-  var THEME_LABELS = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+  var THEME_MODES = ['system', 'light', 'dark'];
+  var THEME_LABELS = { system: 'System', light: 'Light', dark: 'Dark' };
 
   var state = {
     data: null,
@@ -64,26 +64,28 @@
   function readMode() {
     try {
       var v = localStorage.getItem(THEME_KEY);
-      return THEME_MODES.indexOf(v) !== -1 ? v : 'auto';
-    } catch (e) { return 'auto'; }
+      if (v === 'auto') { localStorage.setItem(THEME_KEY, 'system'); return 'system'; }
+      return THEME_MODES.indexOf(v) !== -1 ? v : 'system';
+    } catch (e) { return 'system'; }
   }
 
   function isDark() {
     var mode = readMode();
     return mode === 'dark' ||
-      (mode === 'auto' && window.matchMedia &&
+      (mode === 'system' && window.matchMedia &&
        window.matchMedia('(prefers-color-scheme: dark)').matches);
   }
 
   function applyTheme() {
     var mode = readMode();
-    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
-    else document.documentElement.setAttribute('data-theme', mode);
+    var dark = isDark();
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-choice', mode);
     el.theme.dataset.mode = mode;
-    el.theme.setAttribute('aria-label', 'Theme: ' + THEME_LABELS[mode]);
+    el.theme.setAttribute('aria-label', 'Theme: ' + THEME_LABELS[mode] + '. Click to change.');
     el.theme.title = 'Theme: ' + THEME_LABELS[mode];
     el.themeLabel.textContent = THEME_LABELS[mode];
-    if (el.themeMeta) el.themeMeta.setAttribute('content', isDark() ? '#0b1220' : '#f8fafc');
+    if (el.themeMeta) el.themeMeta.setAttribute('content', dark ? '#070c15' : '#f8fafc');
   }
 
   el.theme.addEventListener('click', function () {
