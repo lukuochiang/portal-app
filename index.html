@@ -6,25 +6,36 @@
   <title>GAP. — 个人状态面板</title>
   <meta name="description" content="当前处于 GAP 状态。暂时没有工作，但系统运行正常。NO JOB. NO PANIC. JUST KEEP GOING.">
 
-  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="any">
 
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f3efe7">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://nap.fs.kg/">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="GAP. — 个人状态面板">
   <meta property="og:description" content="当前处于 GAP 状态。暂时没有工作，但系统运行正常。">
   <meta property="og:url" content="https://nap.fs.kg/">
   <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="GAP. — 个人状态面板">
+  <meta name="twitter:description" content="当前处于 GAP 状态。暂时没有工作，但系统运行正常。">
 
-  <!-- 主题：在样式计算前定好 data-theme，避免首帧闪白/闪黑 -->
+  <!-- 主题：在样式计算前定好实际主题与用户选择，避免首帧闪白/闪黑 -->
   <script>
     (function () {
-      var v = 'auto';
-      try { v = localStorage.getItem('nap.theme') || 'auto'; } catch (e) {}
-      if (v !== 'dark' && v !== 'light') v = 'auto';
-      document.documentElement.setAttribute('data-theme', v);
+      var choice = 'system';
+      try {
+        var v = localStorage.getItem('nap.theme');
+        if (v === 'auto') { localStorage.setItem('nap.theme', 'system'); v = 'system'; }
+        if (v === 'light' || v === 'dark') choice = v;
+      } catch (e) {}
+      var dark = choice === 'dark' ||
+        (choice === 'system' && window.matchMedia &&
+         window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme-choice', choice);
     })();
   </script>
 
@@ -36,8 +47,12 @@
       <span class="mark">GAP.</span>
       <div class="head-acts">
         <span class="kicker">Personal Status Dashboard</span>
-        <button class="theme-btn" type="button" data-theme-toggle
-                aria-label="主题：跟随系统，点击切换" title="主题：跟随系统">🖥️</button>
+        <button class="theme-btn" type="button" data-theme-toggle data-mode="system"
+                aria-label="主题：跟随系统，点击切换" title="主题：跟随系统">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="theme-icon theme-icon--system"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="theme-icon theme-icon--light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="theme-icon theme-icon--dark"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+        </button>
       </div>
     </header>
 
@@ -188,7 +203,9 @@
       </div>
     </div>
 
-    <p class="foot fade d4">No job. No panic. Just keep going.</p>
+    <p class="foot fade d4">
+      <span class="foot__slogan">No job. No panic. Just keep going.</span><span class="foot__sep">·</span>© 2026 Kuochiang.Lu<span class="foot__sep">·</span><a href="mailto:lukc@v.cd">lukc@v.cd</a>
+    </p>
   </article>
 
   <script src="app.js"></script>

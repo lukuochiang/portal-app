@@ -427,62 +427,61 @@
 
       render();
 
-      /* ---- 主题：跟随系统（🖥️）/ 夜间（🌙）/ 日间（☀️）---- */
+      /* ---- 主题：跟随系统 / 日间 / 夜间 ----
+         data-theme-choice 存用户选择，data-theme 存实际生效的浅/深主题 */
       var THEME_KEY = 'nap.theme';
-      var THEMES = ['auto', 'dark', 'light'];
-      var THEME_ICON = { auto: '🖥️', dark: '🌙', light: '☀️' };
-      var THEME_NAME = { auto: '跟随系统', dark: '夜间', light: '日间' };
+      var THEME_MODES = ['system', 'light', 'dark'];
+      var THEME_LABELS = { system: '跟随系统', light: '日间', dark: '夜间' };
 
       var rootEl = document.documentElement;
       var meta = document.querySelector('meta[name="theme-color"]');
+      var themeBtn = document.querySelector('[data-theme-toggle]');
 
-      function themeNow() {
-        var v = rootEl.getAttribute('data-theme');
-        return THEMES.indexOf(v) >= 0 ? v : 'auto';
+      function readMode() {
+        try {
+          var v = localStorage.getItem(THEME_KEY);
+          if (v === 'auto') { localStorage.setItem(THEME_KEY, 'system'); return 'system'; }
+          return THEME_MODES.indexOf(v) >= 0 ? v : 'system';
+        } catch (e) { return 'system'; }
       }
 
-      /* 跟着当前实际底色改浏览器 chrome 颜色（auto 时也不会错） */
+      function isDark(mode) {
+        return mode === 'dark' ||
+          (mode === 'system' && window.matchMedia &&
+           window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+
+      /* 跟着当前实际底色改浏览器 chrome 颜色 */
       function syncMeta() {
         if (!meta) return;
         var paper = getComputedStyle(rootEl).getPropertyValue('--paper').trim();
         if (paper) meta.setAttribute('content', paper);
       }
 
-      function paintTheme() {
-        var mode = themeNow();
-        var btns = document.querySelectorAll('[data-theme-toggle]');
-        for (var i = 0; i < btns.length; i++) {
-          btns[i].textContent = THEME_ICON[mode];
-          btns[i].setAttribute('aria-label', '主题：' + THEME_NAME[mode] + '，点击切换');
-          btns[i].setAttribute('title', '主题：' + THEME_NAME[mode]);
+      function applyTheme() {
+        var mode = readMode();
+        rootEl.setAttribute('data-theme', isDark(mode) ? 'dark' : 'light');
+        rootEl.setAttribute('data-theme-choice', mode);
+        if (themeBtn) {
+          themeBtn.dataset.mode = mode;
+          themeBtn.setAttribute('aria-label', '主题：' + THEME_LABELS[mode] + '，点击切换');
+          themeBtn.setAttribute('title', '主题：' + THEME_LABELS[mode]);
         }
-      }
-
-      function setTheme(mode) {
-        rootEl.setAttribute('data-theme', mode);
-        try {
-          localStorage.setItem(THEME_KEY, mode);
-        } catch (e) { /* 隐私模式下忽略写入 */ }
-        paintTheme();
         syncMeta();
       }
 
-      var themeBtns = document.querySelectorAll('[data-theme-toggle]');
-      for (var ti = 0; ti < themeBtns.length; ti++) {
-        themeBtns[ti].addEventListener('click', function () {
-          setTheme(THEMES[(THEMES.indexOf(themeNow()) + 1) % THEMES.length]);
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var next = THEME_MODES[(THEME_MODES.indexOf(readMode()) + 1) % THEME_MODES.length];
+          try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+          applyTheme();
         });
       }
 
-      paintTheme();
-      syncMeta();
-
-      var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-      if (mq) {
-        var onScheme = function () {
-          if (themeNow() === 'auto') syncMeta();
-        };
-        if (mq.addEventListener) mq.addEventListener('change', onScheme);
-        else if (mq.addListener) mq.addListener(onScheme);
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.addEventListener) mq.addEventListener('change', applyTheme);
+        else if (mq.addListener) mq.addListener(applyTheme);
       }
+      applyTheme();
     })();

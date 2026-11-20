@@ -63,33 +63,7 @@
       --shadow: 0 1px 2px rgba(0, 0, 0, .5),
                 0 30px 70px -34px rgba(0, 0, 0, .9);
     }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --paper:  #16140f;
-        --card:   #1f1c16;
-        --ink:    #f1ece2;
-        --ink-2:  #b3ab9c;
-        --muted:  #938b7c;
-        --line:   #322e26;
-        --line-2: #2a2720;
-
-        --ok:     #6fdcab;
-        --ok-bg:  rgba(52, 173, 120, .14);
-        --ok-dot: #57d399;
-
-        --wood:     #c9a877;
-        --wood-2:   #ab8a5c;
-        --wood-3:   #7a5730;
-        --wood-hi:  #dcc39e;
-        --cushion:  #26311f;
-        --robe:     #d8924a;
-        --robe-2:   #b06f2c;
-
-        --shadow: 0 1px 2px rgba(0, 0, 0, .5),
-                  0 30px 70px -34px rgba(0, 0, 0, .9);
-      }
-    }
+    /* 系统偏好由首屏脚本解析后写入 data-theme，浅/深两套变量只保留一处 */
 
     * { box-sizing: border-box; }
 
@@ -159,7 +133,7 @@
       gap: .65rem;
     }
 
-    /* 主题切换：🖥️ 跟随系统 / 🌙 夜间 / ☀️ 日间 */
+    /* 主题切换：显示器 / 太阳 / 月亮，颜色随文字色 */
     .theme-btn {
       flex: none;
       display: inline-flex;
@@ -171,11 +145,23 @@
       border: 1px solid var(--line);
       border-radius: 50%;
       background: transparent;
-      font-size: .9rem;
-      line-height: 1;
+      color: var(--ink-2);
       cursor: pointer;
       transition: border-color .25s, background-color .25s, transform .12s;
     }
+    .theme-icon {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: none;
+    }
+    [data-mode="system"] .theme-icon--system { display: block; }
+    [data-mode="light"] .theme-icon--light { display: block; }
+    [data-mode="dark"] .theme-icon--dark { display: block; }
     .theme-btn:hover { border-color: var(--ink-2); }
     .theme-btn:active { transform: scale(.94); }
     .theme-btn:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
@@ -736,12 +722,25 @@
     .foot {
       margin: clamp(1.15rem, 2.6vw, 1.5rem) 0 0;
       text-align: center;
-      font-family: var(--mono);
       font-size: .68rem;
+      color: var(--muted);
+      letter-spacing: .02em;
+      white-space: nowrap;
+    }
+    .foot__slogan {
+      font-family: var(--mono);
       letter-spacing: .13em;
       text-transform: uppercase;
       color: var(--ink-2);
     }
+    .foot__sep { padding: 0 .4em; color: var(--line); }
+    .foot a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .foot a:hover { color: var(--ok); border-color: var(--ok); }
+    .foot a:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
 
     /* ============ Entrance ============ */
     /* 只位移、不改透明度：动画不执行时内容也始终可见 */
@@ -767,6 +766,7 @@
         order: -1;
       }
       .kicker { white-space: normal; line-height: 1.5; }
+      .foot { white-space: normal; }
     }
 
     @media (max-width: 540px) {

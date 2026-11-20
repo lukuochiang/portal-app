@@ -13,9 +13,9 @@
 | 主标题 | 当前处于 GAP 状态。 |
 | 副标题 | 暂时没有工作，但系统运行正常。 |
 | 右侧佛龛 | 暖色壁龛里的小和尚敲木鱼 SVG 动画，背后一团随呼吸明灭的金光；和尚抬手 → 槌落下 → 木鱼压扁回弹 → `功德 +1` 浮起淡出 |
-| 计时器 | `UNEMPLOYMENT TRACKER` → 每人一块：名字 → 大号 `661 DAYS` → 年 / 月 / 天 / 时 / 分 / 秒 / 毫秒 七位实时条 → `自 2025.01.07 起`；多人时依次纵向排列 |
+| 计时器 | `UNEMPLOYMENT TRACKER` → 每人一块：名字 → 大号天数 → 年 / 月 / 天 / 时 / 分 / 秒 / 毫秒 七位实时条 → `自 YYYY.MM.DD 起`；多人时依次纵向排列 |
 | 状态卡 | 工作状态 / 待业中；系统状态 / 运行正常 |
-| 页脚 | `NO JOB. NO PANIC. JUST KEEP GOING.` |
+| 页脚 | 单行 `NO JOB. NO PANIC. JUST KEEP GOING. · © 2026 Kuochiang.Lu · lukc@v.cd` |
 
 ## 文件
 
@@ -78,12 +78,19 @@ var DEFAULTS = [
 
 ## 设计与实现
 
-- **配色变量**集中在 `:root`，深浅两套；`prefers-color-scheme: dark` 自动跟随，没有手动开关（保持参考稿的极简观感）
+- **配色变量**集中在 `:root`（浅）与 `[data-theme="dark"]`（深）两组；主题为三态「跟随系统 / 日间 / 夜间」，首屏脚本解析系统偏好后写入实际 `data-theme`，按钮只用 SVG 显示器 / 太阳 / 月亮图标，键 `nap.theme`，旧 `auto` 值自动迁移到 `system`
 - **布局**：桌面端 Hero 为「文案 + 佛龛」两栏，佛龛是带暖色径向渐变与金光呼吸的方形壁龛，把小和尚收进一个安静的角落；窄屏（≤720px）佛龛移到文案上方并居中；计时器每位用「头像 + 姓名 ｜ 大号天数」一行，下方是七位实时条（年 / 月 / 天 / 时 / 分 / 秒 / 毫秒）
 - **字体**：正文用系统无衬线栈，所有拉丁小标签（kicker、胶囊、TRACKER、DAYS、页脚）用等宽栈，营造「仪表盘」的技术感
 - **动效**：绿色状态点做 2.6s 的 `ping` 呼吸；佛龛金光做 6s 的 `halo` 明灭；卡片入场用 4 级递进的 `rise`（只做位移、不改透明度，动画不执行时内容也可见）；`prefers-reduced-motion: reduce` 下全部关闭（含木鱼、金光、状态点）
-- **响应式**：`≤620px` 时页眉改上下排、两张状态卡改单列、七位实时条由 7 列折成 4 列
-- 无外部字体 / 图片 / 图标库 / CDN，无统计与追踪脚本；`robots` 为 `noindex, nofollow`
+- **响应式**：`≤720px` 时 Hero 改单列、佛龛移到文案上方居中；`≤540px` 时页眉改上下排、两张状态卡改单列、七位实时条由 7 列折成 4 列
+- 无外部字体 / 图片 / 图标库 / CDN，无统计与追踪脚本；`robots` 为 `noindex, nofollow`，另有 canonical、OG 与 Twitter 卡片元数据
+
+## 本轮升级（2026-11）
+
+- 主题从 `auto / dark / light` 改为 `system / light / dark`，按钮图标从 emoji 换成与仓库其他站点一致的 SVG 显示器 / 太阳 / 月亮
+- 主题状态拆为 `data-theme-choice`（用户选择）与 `data-theme`（实际生效），深浅配色变量合并为一组；旧 `auto` 值在首屏脚本和 `app.js` 中都会迁移到 `system`
+- 页脚合并为单行 `No job. No panic. Just keep going. · © 2026 Kuochiang.Lu · lukc@v.cd`，移除品牌副署
+- favicon 声明改为 ICO `sizes="any"` + SVG `type="image/svg+xml"`，另补 canonical、Twitter 卡片与 `color-scheme` 元数据
 
 ## 部署到 Vercel
 
