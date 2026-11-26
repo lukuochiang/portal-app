@@ -485,42 +485,182 @@
       }
       applyTheme();
 
-      /* ---- 木鱼键：按压反馈 + 功德计数（本地保存） ---------------------- */
-      var MERIT_KEY = 'nap.merit.v1';
-      var meritBtn = document.getElementById('muyu-btn');
-      var meritEl = document.getElementById('merit-count');
+      /* ---- Cyber Zen：真实敲击记录 / 功德终端 / 音效 --------------------
+         数据存 localStorage：total 为累计功德，days 按本地日期记当天次数。
+         旧版 nap.merit.v1 的累计数是真实交互产生的，首次读取时迁移过来。
+         ------------------------------------------------------------------ */
+      var ZEN_KEY = 'nap.zen.v1';
+      var OLD_MERIT_KEY = 'nap.merit.v1';
 
-      function loadMerit() {
+      var QUOTES = [
+        '敲一下，世界不会变好，但你会。',
+        '代码可以不跑，功德不能断。',
+        '进度条卡住了，木鱼不能卡。',
+        '心静自然凉，木鱼响一下。',
+        '别急，下一阶段正在加载中。',
+        '功德 +1，焦虑 -1（大概）。',
+        '无事可做的时候，就先积点功德。',
+        '系统空闲中，修行不空闲。'
+      ];
+
+      function dateKey(d) {
+        return d.getFullYear() + '-' +
+          String(d.getMonth() + 1).padStart(2, '0') + '-' +
+          String(d.getDate()).padStart(2, '0');
+      }
+
+      function loadZen() {
+        var data = null;
         try {
-          var n = parseInt(localStorage.getItem(MERIT_KEY), 10);
-          return isFinite(n) && n > 0 ? Math.floor(n) : 0;
-        } catch (e) { return 0; }
+          var raw = localStorage.getItem(ZEN_KEY);
+          if (raw) data = JSON.parse(raw);
+        } catch (e) {}
+        if (!data || typeof data !== 'object') {
+          var old = 0;
+          try {
+            var n = parseInt(localStorage.getItem(OLD_MERIT_KEY), 10);
+            if (isFinite(n) && n > 0) old = Math.floor(n);
+          } catch (e) {}
+          data = { total: old, days: {}, muted: true };
+        }
+        data.total = isFinite(data.total) && data.total > 0 ? Math.floor(data.total) : 0;
+        if (!data.days || typeof data.days !== 'object') data.days = {};
+        data.muted = data.muted !== false;
+        return data;
       }
 
-      function paintMerit(n) {
-        if (meritEl) meritEl.textContent = String(n).padStart(4, '0');
+      function saveZen() {
+        try { localStorage.setItem(ZEN_KEY, JSON.stringify(zen)); } catch (e) {}
       }
 
-      var merit = loadMerit();
-      paintMerit(merit);
+      /* 从今天（或昨天）往前数有真实敲击的连续天数 */
+      function streakOf(days) {
+        var d = new Date();
+        var n = 0;
+        for (var i = 0; i < 366; i++) {
+          if (days[dateKey(d)] > 0) n++;
+          else if (i > 0) break;
+          d.setDate(d.getDate() - 1);
+        }
+        return n;
+      }
 
-      if (meritBtn) {
-        meritBtn.addEventListener('click', function () {
-          merit += 1;
-          paintMerit(merit);
-          try { localStorage.setItem(MERIT_KEY, String(merit)); } catch (e) {}
-          try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+      var zen = loadZen();
+      var fishBtn = document.getElementById('fish-btn');
+      var stageEl = document.getElementById('zen-stage');
+      var meritPop = document.getElementById('merit-pop');
+      var tapTimer = null;
+      var totalEl = document.getElementById('merit-total');
+      var todayEl = document.getElementById('merit-today');
+      var streakRow = document.getElementById('streak-row');
+      var streakEl = document.getElementById('merit-streak');
+      var quoteEl = document.getElementById('zen-quote');
+      var soundBtn = document.getElementById('sound-btn');
+      var audioCtx = null;
+      var lastQuote = -1;
 
-          meritBtn.classList.remove('is-tapped');
-          void meritBtn.offsetWidth;
-          meritBtn.classList.add('is-tapped');
-          window.setTimeout(function () { meritBtn.classList.remove('is-tapped'); }, 180);
+      function pickQuote() {
+        var i = Math.floor(Math.random() * QUOTES.length);
+        if (i === lastQuote) i = (i + 1) % QUOTES.length;
+        lastQuote = i;
+        if (quoteEl) quoteEl.textContent = '「' + QUOTES[i] + '」';
+      }
 
-          var pop = document.createElement('span');
-          pop.className = 'merit-pop';
-          pop.textContent = '+1';
-          meritBtn.appendChild(pop);
-          window.setTimeout(function () { pop.remove(); }, 700);
+      function paintZen() {
+        if (totalEl) totalEl.textContent = String(zen.total).padStart(4, '0');
+        var todayCount = zen.days[dateKey(new Date())] || 0;
+        if (todayEl) todayEl.textContent = String(todayCount).padStart(4, '0');
+        var streak = streakOf(zen.days);
+        if (streakRow) streakRow.hidden = streak === 0;
+        if (streakEl) streakEl.textContent = streak + ' 天';
+        if (soundBtn) {
+          soundBtn.textContent = zen.muted ? '[ 音效关 ]' : '[ 音效开 ]';
+          soundBtn.setAttribute('aria-pressed', zen.muted ? 'false' : 'true');
+        }
+      }
+
+      /* 无需音频文件：合成一段短促、轻柔的木质敲击声 */
+      function playTap() {
+        if (zen.muted) return;
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var t = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, t);
+          osc.frequency.exponentialRampToValueAtTime(150, t + .1);
+          gain.gain.setValueAtTime(.0001, t);
+          gain.gain.exponentialRampToValueAtTime(.14, t + .006);
+          gain.gain.exponentialRampToValueAtTime(.0001, t + .18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + .2);
+        } catch (e) {}
+      }
+
+      saveZen();
+      paintZen();
+      pickQuote();
+
+      if (soundBtn) {
+        soundBtn.addEventListener('click', function () {
+          zen.muted = !zen.muted;
+          saveZen();
+          paintZen();
+          if (!zen.muted) playTap();
+        });
+      }
+
+      if (fishBtn) {
+        fishBtn.addEventListener('click', function () {
+          var key = dateKey(new Date());
+          zen.total += 1;
+          zen.days[key] = (zen.days[key] || 0) + 1;
+          saveZen();
+          paintZen();
+          pickQuote();
+          playTap();
+          try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+
+          if (todayEl) {
+            todayEl.classList.remove('is-bumped');
+            void todayEl.offsetWidth;
+            todayEl.classList.add('is-bumped');
+            window.setTimeout(function () { todayEl.classList.remove('is-bumped'); }, 420);
+          }
+
+          if (stageEl) {
+            if (tapTimer) window.clearTimeout(tapTimer);
+            stageEl.classList.remove('is-tapping');
+            void stageEl.offsetWidth;
+            stageEl.classList.add('is-tapping');
+            tapTimer = window.setTimeout(function () {
+              stageEl.classList.remove('is-tapping');
+              tapTimer = null;
+            }, 1350);
+          }
+
+          /* 每次点击都直接播放 +1 浮字，不依赖 class 切换是否生效 */
+          var reduceMotion = window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (meritPop && (reduceMotion || !meritPop.animate)) {
+            meritPop.style.opacity = '1';
+            window.setTimeout(function () { meritPop.style.opacity = '0'; }, 900);
+          } else if (meritPop) {
+            meritPop.getAnimations().forEach(function (a) { a.cancel(); });
+            meritPop.animate([
+              { opacity: 0, transform: 'translate(-50%, 14px) scale(.7)' },
+              { opacity: 1, transform: 'translate(-50%, 0) scale(1.1)', offset: .12 },
+              { opacity: 1, transform: 'translate(-50%, -4px) scale(1)', offset: .28 },
+              { opacity: 1, transform: 'translate(-50%, -18px) scale(1)', offset: .75 },
+              { opacity: 0, transform: 'translate(-50%, -34px) scale(1)' }
+            ], { duration: 1500, easing: 'ease-out' });
+          }
         });
       }
     })();
