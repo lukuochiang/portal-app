@@ -484,4 +484,43 @@
         else if (mq.addListener) mq.addListener(applyTheme);
       }
       applyTheme();
+
+      /* ---- 木鱼键：按压反馈 + 功德计数（本地保存） ---------------------- */
+      var MERIT_KEY = 'nap.merit.v1';
+      var meritBtn = document.getElementById('muyu-btn');
+      var meritEl = document.getElementById('merit-count');
+
+      function loadMerit() {
+        try {
+          var n = parseInt(localStorage.getItem(MERIT_KEY), 10);
+          return isFinite(n) && n > 0 ? Math.floor(n) : 0;
+        } catch (e) { return 0; }
+      }
+
+      function paintMerit(n) {
+        if (meritEl) meritEl.textContent = String(n).padStart(4, '0');
+      }
+
+      var merit = loadMerit();
+      paintMerit(merit);
+
+      if (meritBtn) {
+        meritBtn.addEventListener('click', function () {
+          merit += 1;
+          paintMerit(merit);
+          try { localStorage.setItem(MERIT_KEY, String(merit)); } catch (e) {}
+          try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+
+          meritBtn.classList.remove('is-tapped');
+          void meritBtn.offsetWidth;
+          meritBtn.classList.add('is-tapped');
+          window.setTimeout(function () { meritBtn.classList.remove('is-tapped'); }, 180);
+
+          var pop = document.createElement('span');
+          pop.className = 'merit-pop';
+          pop.textContent = '+1';
+          meritBtn.appendChild(pop);
+          window.setTimeout(function () { pop.remove(); }, 700);
+        });
+      }
     })();
