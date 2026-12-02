@@ -68,7 +68,7 @@ export default function App() {
           </p>
           <p className="footer__note">
             本站为静态门户，仅承担品牌展示、服务导航与使用说明；短链接的生成、存储、跳转与统计均由
-            lukc.us.ci 与 lukc.cc.cd 各自承担。
+            shr.fs.kg/sl 与 shr.fs.kg/sr 各自承担。
           </p>
         </div>
       </footer>

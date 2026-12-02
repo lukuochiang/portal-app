@@ -20,8 +20,8 @@ export interface ShortlinkService {
 export const SERVICES: ShortlinkService[] = [
   {
     id: 'lukc-us-ci',
-    host: 'lukc.us.ci',
-    url: 'https://lukc.us.ci/',
+    host: 'shr.fs.kg/sl',
+    url: 'https://shr.fs.kg/sl',
     summary: '面向公开访问的短链接服务，打开即可使用。',
     access: 'public',
     accessLabel: '公开访问',
@@ -30,8 +30,8 @@ export const SERVICES: ShortlinkService[] = [
   },
   {
     id: 'lukc-cc-cd',
-    host: 'lukc.cc.cd',
-    url: 'https://lukc.cc.cd/',
+    host: 'shr.fs.kg/sr',
+    url: 'https://shr.fs.kg/sr',
     summary: '受访问控制保护的短链接服务，需通过授权后使用。',
     access: 'protected',
     accessLabel: '需授权访问',

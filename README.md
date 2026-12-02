@@ -8,16 +8,16 @@
 | 角色 | 域名 | 说明 |
 | --- | --- | --- |
 | 门户（本项目） | `https://shr.fs.kg/` | 静态站点，仅展示与导航 |
-| 短链接服务 A | `https://lukc.us.ci/` | 公开访问，服务自带 API（由其自身站点提供） |
-| 短链接服务 B | `https://lukc.cc.cd/` | 受 Cloudflare Zero Trust Access 保护，需授权访问 |
+| 短链接服务 A | `https://shr.fs.kg/sl` | 公开访问，服务自带 API（由其自身站点提供） |
+| 短链接服务 B | `https://shr.fs.kg/sr` | 受 Cloudflare Zero Trust Access 保护，需授权访问 |
 
 能力边界（已按现有服务实际情况确认）：
 
-- 门户**不调用**任何短链接生成接口。`lukc.us.ci` 确有 `/api/*` 接口（已验证 `/api/config` 返回 JSON
+- 门户**不调用**任何短链接生成接口。`shr.fs.kg/sl` 背后的服务确有 `/api/*` 接口（已验证 `/api/config` 返回 JSON
   配置），但该接口为同源接口，跨域可用性未经验证，且创建短链接需要其自身授权。因此首页输入框的作用是：
   **复制长链接 → 跳转到所选服务 → 由该服务生成短链**。
 - 门户**不新建**短码算法、数据库、重定向与统计逻辑。
-- 门户**不修改** `lukc.us.ci` / `lukc.cc.cd` 的代码、数据库、DNS 与部署配置。
+- 门户**不修改**两个服务自身的代码、数据库与部署配置；仅在 `vercel.json` 中配置 `/sl`、`/sr` 路径重写用于转发入口请求。
 - 页面上的服务状态均为人工核对结论，**不是实时监控数据**。
 
 ---
@@ -39,7 +39,7 @@ src/
   hooks/              主题切换、剪贴板复制
   components/         头部、首页输入框、服务入口、使用说明、FAQ、页脚、图标
   styles.css          全站样式（含响应式与深色模式）
-vercel.json           Vercel 部署配置（静态输出，无路由回退需求）
+vercel.json           Vercel 部署配置（静态输出 + /sl、/sr 服务入口重写）
 ```
 
 ## 构建命令与输出目录
@@ -56,7 +56,7 @@ npm run preview    # 预览 dist 产物
 - 输出目录：**`dist`**（Vercel `outputDirectory: dist`）
 - 安装命令：`npm install`（`.npmrc` 中 `production=false`，确保构建依赖被安装）
 
-页面只有单页，无客户端路由，**不需要 SPA 回退/rewrite 配置**。
+页面只有单页，无客户端路由，不需要 SPA 回退；`vercel.json` 中的 rewrite 仅用于将 `/sl`、`/sr` 转发到两个短链接服务。
 
 ---
 
@@ -113,7 +113,7 @@ vercel --prod        # 构建并部署到生产环境
 4. 添加后在 Vercel 控制台确认该域名状态为 **Valid Configuration**，且 SSL 证书为 **Valid**。
    Vercel 会自动签发并续期证书，无需手动上传。
 
-> 只新增 `shr.fs.kg` 的解析记录；**不要改动** `lukc.us.ci` 与 `lukc.cc.cd` 的任何 DNS 记录。
+> 只新增 `shr.fs.kg` 的解析记录；两个服务已通过 `/sl`、`/sr` 路径重写接入，无需再为它们单独配置域名解析。
 
 ### DNS 生效验证
 
@@ -144,7 +144,7 @@ DNS 全球生效通常需要几分钟到 48 小时；Vercel 控制台的域名�
 | 页面标题 | `shr.fs.kg · 小链接 · 大世界 — 短链接服务门户` |
 | favicon | `/favicon.svg` 返回 200，浏览器标签显示品牌图标 |
 | `/robots.txt`、`/sitemap.xml` | 均返回 200 |
-| 服务入口 | `访问 lukc.us.ci`、`访问 lukc.cc.cd` 两个按钮均为 `target="_blank" rel="noopener noreferrer"` |
+| 服务入口 | `访问 shr.fs.kg/sl`、`访问 shr.fs.kg/sr` 两个按钮均为 `target="_blank" rel="noopener noreferrer"` |
 | 首页输入框 | 填写长链接后点击，会复制该链接并打开所选服务；不请求任何后端接口 |
 | 复制域名 | 点击后提示“已复制域名” |
 | 移动端 | 断点 720px / 380px：导航与输入框自适应，服务卡片单列，按钮铺满 |
@@ -166,6 +166,6 @@ DNS 全球生效通常需要几分钟到 48 小时；Vercel 控制台的域名�
 
 - **无影响**。门户是独立静态站点，不读取、不写入、不迁移两个服务的任何数据。
 - 不调用其接口、不复用其数据库、不接管其重定向与统计。
-- 部署与域名操作只涉及 `shr.fs.kg`；两个服务的代码、数据库、DNS、生产路由与部署配置均未改动。
+- 部署与域名操作只涉及 `shr.fs.kg`；`vercel.json` 中的 `/sl`、`/sr` 仅做请求转发，两个服务自身的代码、数据库与生产配置均未改动。
 - 门户新增 Serverless / Edge Functions、数据库或短码逻辑均为**明确禁止**的改动方向；
   若未来某服务提供了可供 `shr.fs.kg` 跨域调用且经验证的公开 API，再单独评估是否在门户内直连。
