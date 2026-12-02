@@ -13,23 +13,5 @@
         }
       ]
     }
-  ],
-  "rewrites": [
-    {
-      "source": "/slink",
-      "destination": "https://shortlink.lukuochiang.workers.dev/slink"
-    },
-    {
-      "source": "/slink/:path*",
-      "destination": "https://shortlink.lukuochiang.workers.dev/slink/:path*"
-    },
-    {
-      "source": "/sr",
-      "destination": "https://shrtnr.lukuochiang.workers.dev/sr"
-    },
-    {
-      "source": "/sr/:path*",
-      "destination": "https://shrtnr.lukuochiang.workers.dev/sr/:path*"
-    }
   ]
 }
