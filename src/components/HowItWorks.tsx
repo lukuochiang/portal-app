@@ -1,7 +1,7 @@
 const STEPS = [
   {
     title: '选择服务入口',
-    body: '在首页输入框下方选择 shr.fs.kg/sl 或 shr.fs.kg/sr，也可以直接点击上方的服务卡片进入。',
+    body: '在首页输入框下方选择 shr.fs.kg/slink 或 shr.fs.kg/sr，也可以直接点击上方的服务卡片进入。',
   },
   {
     title: '在目标服务生成',

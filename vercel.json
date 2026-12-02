@@ -16,11 +16,11 @@
   ],
   "rewrites": [
     {
-      "source": "/sl",
+      "source": "/slink",
       "destination": "https://shortlink.lukuochiang.workers.dev"
     },
     {
-      "source": "/sl/:path*",
+      "source": "/slink/:path*",
       "destination": "https://shortlink.lukuochiang.workers.dev/:path*"
     },
     {

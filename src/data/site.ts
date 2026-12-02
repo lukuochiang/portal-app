@@ -20,8 +20,8 @@ export interface ShortlinkService {
 export const SERVICES: ShortlinkService[] = [
   {
     id: 'lukc-us-ci',
-    host: 'shr.fs.kg/sl',
-    url: 'https://shr.fs.kg/sl',
+    host: 'shr.fs.kg/slink',
+    url: 'https://shr.fs.kg/slink',
     summary: '面向公开访问的短链接服务，打开即可使用。',
     access: 'public',
     accessLabel: '公开访问',
