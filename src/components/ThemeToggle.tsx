@@ -20,7 +20,6 @@ export function ThemeToggle() {
       title={`主题：${LABEL[theme]}`}
     >
       <Icon width={18} height={18} />
-      <span className="icon-button__text">{LABEL[theme]}</span>
     </button>
   )
 }
