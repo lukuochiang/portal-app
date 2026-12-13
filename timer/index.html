@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上班计时器 — 看着钱一秒一秒长出来</title>
+<meta name="description" content="上班计时器：按排班和时薪实时计算今日已赚、工时进度、本月累计，以及距离下班还有多久。">
+
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" id="themeColor" content="#fbfaf7">
+<script>
+  /* 域名决定“两种生活”：on.fs.kg = 上班，off.fs.kg = 下班；其余（本地预览等）默认上班。
+     早应用，避免首帧主题色闪一下。 */
+  var __h = (location.hostname || '').toLowerCase();
+  /* 本地测试：?host=off.fs.kg / ?host=on.fs.kg 覆盖真实域名 */
+  try {
+    var __over = new URLSearchParams(location.search).get('host') || '';
+    if (__over) __h = __over.toLowerCase();
+  } catch (e2) {}
+  var __mode = __h.indexOf('off.fs') >= 0 ? 'off' : 'work';
+  document.documentElement.setAttribute('data-mode', __mode);
+
+  /* 主题早应用：选了 日间/夜间 时避免首帧白闪（localStorage 被禁用时静默忽略） */
+  var __t = null;
+  try {
+    __t = localStorage.getItem('timer.theme.' + __mode);
+    if (__t == null) __t = localStorage.getItem('timer.theme'); /* 兼容升级前未区分模式的共享键 */
+  } catch (e) {}
+  if (__t === 'light' || __t === 'dark') document.documentElement.setAttribute('data-theme', __t);
+
+  /* 强调色早应用：在 body 解析前就把“两种生活”的强调色写上行内，
+     消除 off 域名首帧仍是默认橙色的一闪 */
+  (function () {
+    var __dark;
+    if (__t === 'dark') __dark = true;
+    else if (__t === 'light') __dark = false;
+    else { try { __dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e3) { __dark = false; } }
+    var __acc = {
+      work: { light: { money:'#c2410c', bar:'#1f4fd8', glow:'rgba(31,79,216,.10)' },
+              dark:  { money:'#f5783a', bar:'#5b8cff', glow:'rgba(91,140,255,.12)' } },
+      off:  { light: { money:'#1f9e8a', bar:'#2bb673', glow:'rgba(43,182,115,.12)' },
+              dark:  { money:'#34d399', bar:'#2bb673', glow:'rgba(43,182,115,.16)' } }
+    };
+    var __pal = (__acc[__mode] && __acc[__mode][__dark ? 'dark' : 'light']) || {};
+    var __s = document.documentElement.style;
+    if (__pal.money) __s.setProperty('--money', __pal.money);
+    if (__pal.bar)   __s.setProperty('--bar', __pal.bar);
+    if (__pal.glow)  __s.setProperty('--bg-glow', __pal.glow);
+  })();
+</script>
+<link rel="icon" id="favicon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" id="faviconApple" href="assets/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <span class="accent" aria-hidden="true"></span>
+    <div class="bar">
+      <button type="button" id="lifeSwitch" class="bar__icon" title="切换生活">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.4V13l3 1.8M9 3.4h6"/></svg>
+      </button>
+      <span class="bar__title" id="barTitle">上班计时器</span>
+
+      <div class="bar__tools">
+        <div class="themes" role="group" aria-label="主题">
+          <button type="button" class="theme-btn" data-theme-opt="system" aria-pressed="true" aria-label="跟随系统" title="跟随系统">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8.5 21h7M12 17v4"/></svg>
+          </button>
+          <button type="button" class="theme-btn" data-theme-opt="light" aria-pressed="false" aria-label="日间" title="日间">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.5M12 18.9v2.5M4.5 4.5l1.8 1.8M17.7 17.7l1.8 1.8M2.6 12h2.5M18.9 12h2.5M4.5 19.5l1.8-1.8M17.7 6.3l1.8-1.8"/></svg>
+          </button>
+          <button type="button" class="theme-btn" data-theme-opt="dark" aria-pressed="false" aria-label="夜间" title="夜间">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.3 6.3 0 0 0 20 14.5Z"/></svg>
+          </button>
+        </div>
+
+        <button class="bar__act" type="button" id="settings-toggle"
+                aria-expanded="false" aria-controls="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.11A1.7 1.7 0 0 0 4.67 8.4a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.11A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+          设置
+        </button>
+      </div>
+    </div>
+
+    <div class="body">
+      <p class="slogan" id="slogan"></p>
+      <p class="clock" id="clock">—</p>
+
+      <h1 class="state" id="state">—</h1>
+      <p class="countdown" id="countdown"></p>
+
+      <p class="label" id="earnedLabel">今日已赚</p>
+      <p class="money" id="earned">¥0.0000</p>
+      <p class="rate">当前赚钱速度 <b id="rate">¥0.0000</b> / 秒</p>
+
+      <p class="quip" id="quip"></p>
+
+      <button class="punch" type="button" id="punch">下班打卡</button>
+
+      <p class="progress">今日工时进度 <b id="pct">0.0%</b></p>
+      <p class="hours">已工作 <b id="worked">0.00</b> / <b id="paid">0.00</b> 小时</p>
+      <div class="track" role="progressbar" aria-label="今日工时进度"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track">
+        <span class="track__fill" id="fill"></span>
+      </div>
+
+      <div class="month">
+        <span class="month__k">本月累计</span>
+        <span class="month__v" id="month">¥0.0000</span>
+      </div>
+
+      <div class="week">
+        <div class="week__row">
+          <span class="week__k">本周已赚</span>
+          <span class="week__v" id="week">¥0.0000</span>
+        </div>
+        <div class="week__bars" id="weekBars" role="img" aria-label="本周每日收入"></div>
+      </div>
+
+      <p class="fine">已过的日子按满勤补算；有打卡/台账的日子按实赚。本月只计已赚，不含亏损。</p>
+
+      <button type="button" class="linkbtn" id="history-open" aria-expanded="false" aria-controls="history">查看记账历史 ›</button>
+
+      <p class="facts">
+        时薪 <b id="hourly">¥0.00</b><br>
+        今日满勤可得 <b id="full">¥0.00</b>
+      </p>
+    </div>
+
+    <footer class="ants" id="ants" aria-hidden="true">
+      <div class="ants__track" id="ants-track"></div>
+    </footer>
+
+    <div class="overlay" id="overlay" hidden></div>
+    <aside class="drawer" id="settings" aria-hidden="true" aria-label="设置" aria-modal="false">
+      <div class="drawer__head">
+        <span class="drawer__title">设置</span>
+        <button class="drawer__close" type="button" id="drawer-close" aria-label="关闭设置">&times;</button>
+      </div>
+      <div class="settings__inner">
+        <div class="grid grid--wide">
+          <label class="field">
+            <span>时薪计算方式</span>
+            <select id="f-paymode" class="field__select">
+              <option value="hourly">直接填时薪（元/小时）</option>
+              <option value="month">月薪反推（元/月 ÷ 21.75 ÷ 计薪工时）</option>
+              <option value="day">日薪反推（元/天 ÷ 计薪工时）</option>
+              <option value="week">周薪反推（元/周 ÷ 5 天 ÷ 计薪工时）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span id="f-pay-label">时薪（元/小时）</span>
+            <input type="number" id="f-pay" min="0" step="0.01" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>折算时薪（元/小时）</span>
+            <input type="text" id="f-hourly-display" readonly tabindex="-1">
+          </label>
+          <label class="field">
+            <span>目标物品</span>
+            <input type="text" id="f-item" maxlength="12">
+          </label>
+          <label class="field">
+            <span>上班时间</span>
+            <input type="time" id="f-start">
+          </label>
+          <label class="field">
+            <span>下班时间</span>
+            <input type="time" id="f-end">
+          </label>
+          <label class="field">
+            <span>午休开始</span>
+            <input type="time" id="f-bstart">
+          </label>
+          <label class="field">
+            <span>午休结束</span>
+            <input type="time" id="f-bend">
+          </label>
+          <label class="field">
+            <span>目标价格（元）</span>
+            <input type="number" id="f-price" min="0" step="0.1" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>计薪工时（自动）</span>
+            <input type="text" id="f-paid" readonly tabindex="-1">
+          </label>
+        </div>
+
+        <div class="field" style="margin-top:.7rem">
+          <span>出勤日</span>
+          <div class="days" id="days" role="group" aria-label="出勤日"></div>
+        </div>
+
+        <div class="settings__foot">
+          <span>设置自动保存在本机</span>
+          <button class="reset" type="button" id="reset">恢复默认</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="overlay" id="history-overlay" hidden></div>
+    <aside class="drawer" id="history" aria-hidden="true" aria-label="记账历史" aria-modal="false">
+      <div class="drawer__head">
+        <span class="drawer__title">记账历史</span>
+        <button class="drawer__close" type="button" id="history-close" aria-label="关闭历史">&times;</button>
+      </div>
+      <div class="history__sum" id="history-sum"></div>
+      <div class="history__list" id="history-list" role="list"></div>
+    </aside>
+
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+  </main>
+
+<script src="app.js"></script>
+</body>
+</html>

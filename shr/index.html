@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>小链接 · 大世界 — shr.fs.kg</title>
+    <meta
+      name="description"
+      content="shr.fs.kg —— 一个关于「短」的品牌域名。短的是链接，长的是它连接的世界。简洁、快速、可靠，让每一次分享都轻盈直达。"
+    />
+    <meta name="keywords" content="shr.fs.kg, 小链接, 大世界, 短链接, 短网址, 品牌域名, 简洁" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#e5392e" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0f13" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://shr.fs.kg/" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="shr.fs.kg" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="shr.fs.kg · 小链接 · 大世界" />
+    <meta
+      property="og:description"
+      content="一个关于「短」的品牌域名。短的是链接，长的是它连接的世界。"
+    />
+    <meta property="og:url" content="https://shr.fs.kg/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="shr.fs.kg · 小链接 · 大世界" />
+    <meta
+      name="twitter:description"
+      content="一个关于「短」的品牌域名。短的是链接，长的是它连接的世界。"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "shr.fs.kg",
+        "alternateName": "小链接 · 大世界",
+        "url": "https://shr.fs.kg/",
+        "description": "一个关于「短」的品牌域名，传递简洁、快速、可靠的价值观。",
+        "inLanguage": "zh-CN"
+      }
+    </script>
+
+    <script>
+      // 在首屏渲染前确定主题，避免深浅色闪烁
+      (function () {
+        try {
+          var stored = localStorage.getItem('shr-theme')
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          document.documentElement.setAttribute('data-theme', theme)
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light')
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

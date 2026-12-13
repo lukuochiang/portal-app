@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shr.fs.kg/sitemap.xml

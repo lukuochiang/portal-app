@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mixue.devs.surf/sitemap.xml
+Sitemap: https://luckin.devs.surf/sitemap.xml

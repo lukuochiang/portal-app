@@ -1,0 +1,19 @@
+{
+  "name": "上班计时器",
+  "short_name": "计时器",
+  "description": "按排班和时薪实时计算今日已赚、工时进度、本月与本周累计。",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eeebe4",
+  "theme_color": "#1f9e8a",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

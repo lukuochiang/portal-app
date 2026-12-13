@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ICP">
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="#2563eb"/>
+  <rect x="14" y="19" width="36" height="5.5" rx="2.5" fill="#ffffff"/>
+  <rect x="14" y="31" width="30" height="5.5" rx="2.5" fill="#ffffff" opacity=".84"/>
+  <rect x="14" y="42" width="36" height="5.5" rx="2.5" fill="#ffffff" opacity=".84"/>
+  <circle cx="48" cy="21.5" r="5" fill="#10b981"/>
+</svg>

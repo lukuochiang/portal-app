@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IDLE. — 失业指南</title>
+  <meta name="description" content="idle.fs.kg：停下来，不等于停下。把裁员、待业、找方向这段日子拆成能一步步做完的事：先稳住现金流，再处理手续，然后重新出发。">
+  <meta name="keywords" content="失业,裁员,失业指南,现金流,求职,待业,自救">
+  <meta name="theme-color" content="#f8f8f5">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="IDLE.">
+  <meta property="og:title" content="IDLE. — 失业指南">
+  <meta property="og:description" content="停下来，不等于停下。把待业这段日子拆成能一步步做完的事。">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://idle.fs.kg/">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <script>
+    (function () {
+      var k = 'idle.theme', v = 'system';
+      try { v = localStorage.getItem(k) || 'system'; } catch (e) {}
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var mode = v === 'system' ? (dark ? 'dark' : 'light') : v;
+      var r = document.documentElement;
+      r.setAttribute('data-theme', mode);
+      r.setAttribute('data-theme-choice', v);
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', mode === 'dark' ? '#111311' : '#f8f8f5');
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="IDLE. 首页"><span class="brand-mark" aria-hidden="true">I</span>IDLE<span class="brand-dot">.</span></a>
+      <nav class="nav" id="nav" aria-label="主导航">
+        <a href="#first7">先做 7 件事</a>
+        <a href="#triage">3 分钟分流</a>
+        <a href="#phases">按时间读</a>
+        <a href="#tools">工具</a>
+        <a href="#about">关于</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Theme: System. Click to change.">
+          <svg class="theme-ico theme-ico--system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <svg class="theme-ico theme-ico--light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="theme-ico theme-ico--dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+          <span class="theme-label" id="themeLabel">System</span>
+        </button>
+        <button class="menu-btn" id="menuToggle" type="button" aria-label="展开菜单" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> UNEMPLOYMENT FIELD GUIDE <span class="sep">/</span> 失业指南</p>
+          <h1>停下来，<br>不等于停下<span class="accent">.</span></h1>
+          <p class="lede">被裁、待业、找不到方向——这些日子里最难的往往不是能力，是不知道先做什么。这里把事情拆成一小步一小步：先稳住现金流，再办手续，然后重新出发。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#first7">先看这 7 件事 <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-ghost" href="#triage">3 分钟分流</a>
+          </div>
+          <p class="hero-note">这不是法律或政策结论。所有待遇与规则以当地官方渠道为准。</p>
+        </div>
+        <aside class="hero-panel" aria-label="前 7 天清单预览">
+          <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="panel-url" id="panelHost">idle.fs.kg / first-7-days</span><span class="panel-tag">CHECKLIST</span></div>
+          <div class="panel-head"><span>FIRST 7 DAYS</span><span id="panelCount">—</span></div>
+          <ul class="panel-list" id="recentList"></ul>
+          <div class="panel-foot"><span>勾选状态只存在本机</span><span class="panel-arrow" aria-hidden="true">↗</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="callout" aria-label="重要提醒">
+      <div class="wrap callout-inner">
+        <span class="callout-mark" aria-hidden="true">!</span>
+        <p><strong>如果刚被谈话：</strong>先别急着签字。把文件带回去一晚，核对数字与解除原因。你可以慢一点，这不是失礼。</p>
+      </div>
+    </section>
+
+    <section class="section" id="first7" aria-labelledby="first7-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">START HERE</p><h2 id="first7-title">先做这 7 件事</h2></div>
+          <p class="progress-label" id="progressLabel" role="status">—</p>
+        </div>
+        <p class="section-lead">按顺序来，不用一次做完。每件事都写清楚「怎么做」和「什么叫完成」，勾掉一件就少一件。</p>
+        <div class="progress"><i id="progressBar"></i></div>
+        <div class="checklist" id="checklist"></div>
+        <button class="reset-btn" id="resetChecks" type="button">重置勾选</button>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="triage" aria-labelledby="triage-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">3-MINUTE TRIAGE</p><h2 id="triage-title">3 分钟分流</h2></div>
+          <p class="result" id="triageResult">选一个最接近你的情况</p>
+        </div>
+        <p class="section-lead">不需要从头读到尾。先找到你现在的位置，只做眼前这三步。</p>
+        <div class="triage-chips" id="routeChips" role="group" aria-label="选择当前情况"></div>
+        <div class="route-card" id="routeCard" hidden>
+          <p class="route-target" id="routeTarget">—</p>
+          <ol class="route-steps" id="routeSteps"></ol>
+          <a class="text-link" href="#first7">去做完整的 7 件事 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="phases" aria-labelledby="phases-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">BY TIMELINE</p><h2 id="phases-title">按时间读</h2></div>
+          <p class="result">不同阶段，做不同的事</p>
+        </div>
+        <div class="phases" id="phasesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="tools" aria-labelledby="tools-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">TOOLS</p><h2 id="tools-title">算一笔账</h2></div>
+          <p class="result">纯本机计算，不上传</p>
+        </div>
+        <div class="calc-grid">
+          <div class="calc-card">
+            <h3>现金流缓冲</h3>
+            <p class="calc-desc">（可用现金 − 近期必还）÷ 每月必要支出 = 你还能从容多久。</p>
+            <div class="fields">
+              <label>可用现金（元）<input id="cash" type="number" min="0" step="100" inputmode="decimal" placeholder="例如 30000"></label>
+              <label>近期必须还的钱（元）<input id="debt" type="number" min="0" step="100" inputmode="decimal" placeholder="例如 5000"></label>
+              <label>每月必要支出（元）<input id="burn" type="number" min="1" step="100" inputmode="decimal" placeholder="例如 6000"></label>
+            </div>
+            <div class="calc-result" id="bufferResult" role="status">填入三个数字，结果会出现在这里。</div>
+            <p class="calc-note">「必要」指房租、吃饭、医疗、交通等无法推迟的开销。结果只是估算，不是财务建议。</p>
+          </div>
+          <div class="calc-card">
+            <h3>13 周最低余额</h3>
+            <p class="calc-desc">把缓冲月数换算成周数，看看哪一周最紧。</p>
+            <div class="fields">
+              <label>未来 13 周确定收入（元）<input id="income13" type="number" min="0" step="100" inputmode="decimal" placeholder="例如 12000"></label>
+            </div>
+            <div class="calc-result" id="weekResult" role="status">先算出上面的缓冲，再填这一栏。</div>
+            <ol class="mini-steps">
+              <li>把确定的进账按周排进表格。</li>
+              <li>把必须付的账单也按周排进去。</li>
+              <li>标出余额最低的那一周，提前处理。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sop" aria-labelledby="sop-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">PLAYBOOKS</p><h2 id="sop-title">六套情景</h2></div>
+          <p class="result">点开看你那一种</p>
+        </div>
+        <div class="sops" id="sopGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">FAQ</p><h2 id="faq-title">常见问题</h2></div>
+        </div>
+        <div class="faqs" id="faqList"></div>
+      </div>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="wrap about-inner">
+        <div><p class="eyebrow">ABOUT THIS GUIDE</p><h2 id="about-title">你不是<br>一个人<span class="accent">.</span></h2></div>
+        <div class="about-copy">
+          <p>待业最难的部分，常常是觉得自己是唯一一个。其实不是。把经历说出来、把数字写出来、把日程排出来，事情就会从一团雾变成一张可以执行的清单。</p>
+          <p>这个页面不卖课、不承诺结果、不收集你的信息。勾选只在浏览器本地，算账也只在当前页面完成。所有待遇与规则请以<strong>当地官方渠道</strong>为准；涉及争议请咨询专业人士。</p>
+          <p class="about-credit">内容与结构受 <a href="https://github.com/AIPMAndy/how-to-survive-unemployment" target="_blank" rel="noopener noreferrer">how-to-survive-unemployment ↗</a>（CC BY 4.0）启发，本站为独立重写与整理。</p>
+          <p class="about-note">有建议或想补充的通用条目，写信给 <a href="mailto:lukc@v.cd">lukc@v.cd</a>。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand"><span class="brand-mark" aria-hidden="true">I</span><b>IDLE<span class="brand-dot">.</span></b><p>停下来，不等于停下。</p></div>
+        <div><h3>指南</h3><ul><li><a href="#first7">先做 7 件事</a></li><li><a href="#triage">3 分钟分流</a></li><li><a href="#phases">按时间读</a></li><li><a href="#tools">算一笔账</a></li></ul></div>
+        <div><h3>相关</h3><ul><li><a href="https://idea.fs.kg" target="_blank" rel="noopener noreferrer">idea.fs.kg ↗</a></li><li><a href="https://issue.fs.kg" target="_blank" rel="noopener noreferrer">issue.fs.kg ↗</a></li><li><a id="footerMail" href="mailto:lukc@v.cd">写封信 ↗</a></li></ul></div>
+      </div>
+      <div class="footer-meta"><span id="footerHost">idle.fs.kg</span><span>© 2026 Kuochiang.Lu</span><span>Rest. Recalculate. Restart.</span></div>
+    </div>
+  </footer>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

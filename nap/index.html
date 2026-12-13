@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GAP. — 个人状态终端</title>
+  <meta name="description" content="当前处于 GAP 阶段。暂时没有工作，但系统运行正常。NO JOB. NO PANIC. JUST KEEP GOING.">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="any">
+
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#e7e3d8">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://nap.fs.kg/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="GAP. — 个人状态终端">
+  <meta property="og:description" content="当前处于 GAP 阶段。暂时没有工作，但系统运行正常。">
+  <meta property="og:url" content="https://nap.fs.kg/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="GAP. — 个人状态终端">
+  <meta name="twitter:description" content="当前处于 GAP 阶段。暂时没有工作，但系统运行正常。">
+
+  <!-- 主题：在样式计算前定好实际主题与用户选择，避免首帧闪白/闪黑 -->
+  <script>
+    (function () {
+      var choice = 'system';
+      try {
+        var v = localStorage.getItem('nap.theme');
+        if (v === 'auto') { localStorage.setItem('nap.theme', 'system'); v = 'system'; }
+        if (v === 'light' || v === 'dark') choice = v;
+      } catch (e) {}
+      var dark = choice === 'dark' ||
+        (choice === 'system' && window.matchMedia &&
+         window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme-choice', choice);
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="terminal">
+    <header class="titlebar">
+      <div class="titlebar__id">
+        <span class="titlebar__lamp" aria-hidden="true"></span>
+        <span class="titlebar__host">nap@fs.kg</span>
+        <span class="titlebar__slash" aria-hidden="true">//</span>
+        <span class="titlebar__name">Personal Status Terminal</span>
+      </div>
+      <div class="titlebar__acts">
+        <span class="titlebar__ver">v1.0</span>
+        <button class="theme-btn" type="button" data-theme-toggle data-mode="system"
+                aria-label="主题：跟随系统，点击切换" title="主题：跟随系统">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="theme-icon theme-icon--system"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="theme-icon theme-icon--light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="theme-icon theme-icon--dark"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="screen">
+      <section class="sec" aria-label="当前状态">
+        <p class="sec__head">
+          <span class="sec__no">01</span>
+          <span class="sec__title">Current Status <small>当前状态</small></span>
+          <span class="sec__rule" aria-hidden="true"></span>
+        </p>
+
+        <div class="hero">
+          <div class="hero__main">
+            <h1 class="hero__word">GAP<span class="hero__dot">.</span></h1>
+            <p class="hero__cn">当前处于 GAP 阶段。</p>
+            <p class="hero__sub">暂时没有工作，但系统运行正常。</p>
+
+            <div class="tags">
+              <span class="tag tag--ok"><span class="tag__dot" aria-hidden="true"></span>系统运行正常</span>
+              <span class="tag">OPEN TO OPPORTUNITIES</span>
+            </div>
+          </div>
+
+          <aside class="readout" aria-label="系统读数">
+            <p class="readout__head">System Readout / 系统读数</p>
+            <dl class="readout__list">
+              <div class="readout__row"><dt>STATE</dt><dd><span class="live">● ONLINE</span></dd></div>
+              <div class="readout__row"><dt>SIGNAL</dt><dd>开放中 · 保持联系</dd></div>
+              <div class="readout__row"><dt>CONTACT</dt><dd><a href="mailto:lukc@v.cd">lukc@v.cd</a></dd></div>
+            </dl>
+            <p class="readout__foot">// life goes on, system stays up.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="tracker-title">
+        <div class="sec__head">
+          <span class="sec__no">02</span>
+          <h2 class="sec__title" id="tracker-title">Unemployment Tracker <small>GAP 计时</small></h2>
+          <span class="sec__rule" aria-hidden="true"></span>
+          <button class="text-btn" id="edit-btn" type="button"
+                  aria-expanded="false" aria-controls="editor">[ 编辑 ]</button>
+        </div>
+
+        <div class="people" id="people"></div>
+
+        <form class="editor" id="editor" hidden>
+          <div class="editor-rows" id="editor-rows"></div>
+          <div class="editor-foot">
+            <button class="btn ghost" type="button" id="add-row">+ 添加一位</button>
+            <span class="spacer"></span>
+            <button class="btn ghost" type="button" id="cancel-edit">取消</button>
+            <button class="btn primary" type="submit">保存</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="sec sec--zen" aria-labelledby="zen-title">
+        <div class="sec__head">
+          <span class="sec__no">03</span>
+          <h2 class="sec__title" id="zen-title">Cyber Zen <small>数字修行中</small></h2>
+          <span class="sec__rule" aria-hidden="true"></span>
+          <button class="text-btn" id="sound-btn" type="button" aria-pressed="false">[ 音效关 ]</button>
+        </div>
+
+        <div class="zen">
+          <div class="zen__stage" id="zen-stage">
+            <div class="zen__scene">
+              <svg viewBox="0 0 170 115" aria-hidden="true" focusable="false">
+                <!-- 像素小和尚 -->
+                <g transform="translate(12,12)" shape-rendering="crispEdges">
+                  <rect x="8" y="76" width="68" height="10" fill="var(--zen-cushion)"/>
+                  <rect x="14" y="72" width="56" height="4" fill="var(--zen-cushion-hi)"/>
+                  <rect x="12" y="66" width="60" height="10" fill="var(--zen-robe-dark)"/>
+                  <rect x="18" y="62" width="22" height="6" fill="var(--zen-robe)"/>
+                  <rect x="44" y="62" width="22" height="6" fill="var(--zen-robe)"/>
+                  <rect x="22" y="38" width="38" height="28" fill="var(--zen-robe)"/>
+                  <rect x="26" y="42" width="6" height="18" fill="var(--zen-robe-hi)"/>
+                  <rect x="34" y="38" width="5" height="4" fill="var(--zen-robe-dark)"/>
+                  <rect x="43" y="38" width="5" height="4" fill="var(--zen-robe-dark)"/>
+                  <rect x="26" y="60" width="30" height="3" fill="var(--zen-robe-dark)"/>
+                  <rect x="52" y="44" width="2" height="12" fill="var(--zen-glow-dim)"/>
+                  <rect x="50" y="46" width="6" height="2" fill="var(--zen-glow-dim)"/>
+                  <rect x="50" y="52" width="6" height="2" fill="var(--zen-glow-dim)"/>
+                  <rect x="29" y="46" width="3" height="3" fill="var(--zen-live)"/>
+                  <rect x="32" y="50" width="3" height="3" fill="var(--zen-live)"/>
+                  <rect x="35" y="54" width="3" height="3" fill="var(--zen-live)"/>
+                  <rect x="38" y="58" width="3" height="3" fill="var(--zen-live)"/>
+                  <rect x="34" y="32" width="12" height="6" fill="var(--zen-skin-shade)"/>
+                  <rect x="32" y="6" width="16" height="4" fill="var(--zen-skin)"/>
+                  <rect x="28" y="10" width="24" height="22" fill="var(--zen-skin)"/>
+                  <rect x="24" y="14" width="4" height="14" fill="var(--zen-skin)"/>
+                  <rect x="52" y="14" width="4" height="14" fill="var(--zen-skin)"/>
+                  <rect x="22" y="22" width="2" height="6" fill="var(--zen-skin-shade)"/>
+                  <rect x="56" y="22" width="2" height="6" fill="var(--zen-skin-shade)"/>
+                  <rect x="34" y="12" width="2" height="2" fill="var(--zen-mark)"/>
+                  <rect x="40" y="10" width="2" height="2" fill="var(--zen-mark)"/>
+                  <rect x="46" y="12" width="2" height="2" fill="var(--zen-mark)"/>
+                  <rect x="28" y="4" width="24" height="4" fill="var(--zen-ink)"/>
+                  <rect x="34" y="4" width="12" height="2" fill="var(--zen-glow-dim)"/>
+                  <rect x="18" y="16" width="8" height="16" fill="var(--zen-ink)"/>
+                  <rect x="54" y="16" width="8" height="16" fill="var(--zen-ink)"/>
+                  <rect x="20" y="20" width="4" height="8" fill="var(--zen-live)"/>
+                  <rect x="56" y="20" width="4" height="8" fill="var(--zen-live)"/>
+                  <rect x="60" y="30" width="2" height="6" fill="var(--zen-ink)"/>
+                  <rect x="56" y="34" width="6" height="2" fill="var(--zen-live)"/>
+                  <rect x="32" y="22" width="4" height="2" fill="var(--zen-ink)"/>
+                  <rect x="36" y="24" width="2" height="2" fill="var(--zen-ink)"/>
+                  <rect x="44" y="24" width="2" height="2" fill="var(--zen-ink)"/>
+                  <rect x="46" y="22" width="4" height="2" fill="var(--zen-ink)"/>
+                  <rect x="28" y="27" width="4" height="2" fill="var(--zen-blush)"/>
+                  <rect x="48" y="27" width="4" height="2" fill="var(--zen-blush)"/>
+                  <rect x="38" y="29" width="6" height="2" fill="var(--zen-mouth)"/>
+                  <rect x="56" y="42" width="10" height="5" fill="var(--zen-robe)"/>
+                  <rect x="64" y="40" width="6" height="6" fill="var(--zen-skin)"/>
+                </g>
+
+                <!-- 数字木鱼：贴在和尚右侧，中心 (120,72) -->
+                <g class="zen-fish">
+                  <ellipse cx="120" cy="97" rx="27" ry="6" fill="var(--zen-cushion)"/>
+                  <ellipse cx="120" cy="94" rx="22" ry="4" fill="var(--zen-cushion-hi)"/>
+                  <path d="M94 72c0-12 12-21 26-21s26 9 26 21-12 20-26 20-26-8-26-20z"
+                        fill="var(--zen-wood)" stroke="var(--zen-wood-dark)" stroke-width="2"/>
+                  <path d="M101 62c4-7 11-11 18-11 6 0 11 2 15 4-9-2-23-1-33 7z"
+                        fill="var(--zen-wood-hi)"/>
+                  <path d="M100 76c9 7 36 7 45 0" fill="none"
+                        stroke="var(--zen-wood-dark)" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M104 67h8l4-4h4" fill="none" stroke="var(--zen-glow-dim)"
+                        stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>
+                  <path d="M140 67h-8l-4-4h-4" fill="none" stroke="var(--zen-glow-dim)"
+                        stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>
+                  <circle cx="111" cy="62" r="2" fill="var(--zen-live)"/>
+                  <circle cx="129" cy="62" r="2" fill="var(--zen-live)"/>
+                  <rect x="116" y="56" width="8" height="3" fill="var(--zen-glow-dim)"/>
+                  <rect x="118" y="80" width="4" height="3" fill="var(--zen-glow-dim)"/>
+                </g>
+
+                <!-- 木鱼棒槌：粗短柄 + 圆球头，柄端插进球里，连接自然 -->
+                <g class="zen-mallet">
+                  <path d="M79 52 L122 39 L123 45 L79 58 Z" fill="var(--zen-wood-2)"/>
+                  <path d="M79 52 L122 39 L122 41.5 L79 54.5 Z" fill="var(--zen-wood-hi)" opacity=".7"/>
+                  <path d="M79 56 L123 43 L123 45 L79 58 Z" fill="var(--zen-wood-dark)" opacity=".3"/>
+                  <circle cx="120" cy="42" r="9" fill="var(--zen-wood)"
+                          stroke="var(--zen-wood-dark)" stroke-width="1.5"/>
+                  <ellipse cx="117" cy="38" rx="3.5" ry="2.2" fill="var(--zen-wood-hi)"
+                           opacity=".8" transform="rotate(-30 117 38)"/>
+                </g>
+
+                <!-- 敲击火花与脉冲 -->
+                <g class="zen-spark" stroke="var(--zen-live)" stroke-width="2" stroke-linecap="round">
+                  <line x1="108" y1="50" x2="102" y2="45"/>
+                  <line x1="120" y1="46" x2="120" y2="38"/>
+                  <line x1="132" y1="50" x2="138" y2="45"/>
+                </g>
+                <ellipse class="zen-pulse" cx="120" cy="70" rx="32" ry="25" fill="none"
+                         stroke="var(--zen-live)" stroke-width="2"/>
+              </svg>
+
+              <button class="fish-hit" id="fish-btn" type="button" aria-label="敲敲木鱼，功德加一"></button>
+              <span class="merit-pop" id="merit-pop" aria-hidden="true">+1 功德</span>
+            </div>
+
+            <p class="zen__caption">现实中 GAP，数字世界修行中。</p>
+          </div>
+
+          <aside class="zen__panel" aria-label="功德终端">
+            <p class="zen__panel-head">Merit Terminal / 功德终端</p>
+            <div class="zen__stat"><span>累计功德</span><b id="merit-total" aria-live="polite">0000</b></div>
+            <div class="zen__stat zen__stat--live"><span>今日敲击</span><b id="merit-today">0000</b></div>
+            <div class="zen__stat" id="streak-row" hidden><span>连续修行</span><b id="merit-streak">— 天</b></div>
+            <p class="zen__quote" id="zen-quote">「今日无事，继续敲木鱼。」</p>
+            <p class="zen__foot">人生暂时待机，功德持续加载。</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p class="foot__cmd"><span class="foot__prompt">nap@fs.kg:~$</span> echo "NO JOB. NO PANIC. JUST KEEP GOING."</p>
+      <p class="foot__meta">© 2026 Kuochiang.Lu<span class="foot__sep">·</span><a href="mailto:lukc@v.cd">lukc@v.cd</a></p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

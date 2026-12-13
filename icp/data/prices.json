@@ -1,0 +1,869 @@
+{
+  "meta": {
+    "title": "Cloud Storage Price Index",
+    "tiers": [
+      "50GB",
+      "200GB",
+      "2TB",
+      "6TB",
+      "12TB"
+    ],
+    "base": "CNY",
+    "pricesSource": "https://support.apple.com/en-us/108047",
+    "ratesSource": "https://open.er-api.com/v6/latest/CNY",
+    "pricesUpdated": "2026-11-14",
+    "ratesUpdated": "Sat, 14 Nov 2026 00:02:31 +0000",
+    "note": "Prices are monthly list prices gathered from public regional price lists. Rates are a dated snapshot."
+  },
+  "rates": {
+    "CNY": 1,
+    "USD": 6.68489414,
+    "BRL": 1.18330032,
+    "CAD": 4.6875293,
+    "CLP": 0.00673796,
+    "COP": 0.00203429,
+    "MXN": 0.36010005,
+    "PEN": 1.96394202,
+    "BGN": 3.7705258,
+    "EUR": 7.37446812,
+    "CZK": 0.30269999,
+    "DKK": 0.98883506,
+    "EGP": 0.12509861,
+    "HUF": 0.02029,
+    "ILS": 2.08387167,
+    "NGN": 0.00494313,
+    "NOK": 0.70015508,
+    "PKR": 0.024126,
+    "PLN": 1.68230085,
+    "RON": 1.38030035,
+    "RUB": 0.0806,
+    "SAR": 1.78264877,
+    "ZAR": 0.39751632,
+    "SEK": 0.66565709,
+    "CHF": 7.97219299,
+    "TZS": 0.00253015,
+    "TRY": 0.1331,
+    "AED": 1.82027016,
+    "GBP": 8.833298,
+    "AUD": 4.53072967,
+    "HKD": 0.85201882,
+    "INR": 0.070955,
+    "IDR": 0.000366,
+    "JPY": 0.04180571,
+    "KZT": 0.015,
+    "MYR": 1.64329896,
+    "NZD": 3.6881588,
+    "PHP": 0.1045,
+    "KRW": 0.005002,
+    "SGD": 5.19256632,
+    "TWD": 0.20280002,
+    "THB": 0.1975224,
+    "VND": 0.00026
+  },
+  "regions": [
+    {
+      "name": "Bahamas",
+      "iso": "BS",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 2.99,
+        "2TB": 10.99,
+        "6TB": 32.99,
+        "12TB": 64.99
+      }
+    },
+    {
+      "name": "Barbados",
+      "iso": "BB",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Brazil",
+      "iso": "BR",
+      "currency": "BRL",
+      "prices": {
+        "50GB": 5.9,
+        "200GB": 19.9,
+        "2TB": 66.9,
+        "6TB": 199.9,
+        "12TB": 399.9
+      }
+    },
+    {
+      "name": "Canada",
+      "iso": "CA",
+      "currency": "CAD",
+      "prices": {
+        "50GB": 1.29,
+        "200GB": 3.99,
+        "2TB": 12.99,
+        "6TB": 39.99,
+        "12TB": 79.99
+      }
+    },
+    {
+      "name": "Chile",
+      "iso": "CL",
+      "currency": "CLP",
+      "prices": {
+        "50GB": 990,
+        "200GB": 3290,
+        "2TB": 10990,
+        "6TB": 32990,
+        "12TB": 64990
+      }
+    },
+    {
+      "name": "Colombia",
+      "iso": "CO",
+      "currency": "COP",
+      "prices": {
+        "50GB": 3900,
+        "200GB": 12900,
+        "2TB": 44900,
+        "6TB": 129900,
+        "12TB": 269900
+      }
+    },
+    {
+      "name": "Mexico",
+      "iso": "MX",
+      "currency": "MXN",
+      "prices": {
+        "50GB": 17,
+        "200GB": 49,
+        "2TB": 179,
+        "6TB": 499,
+        "12TB": 999
+      }
+    },
+    {
+      "name": "Peru",
+      "iso": "PE",
+      "currency": "PEN",
+      "prices": {
+        "50GB": 3.9,
+        "200GB": 12.9,
+        "2TB": 42.9,
+        "6TB": 129.9,
+        "12TB": 259.9
+      }
+    },
+    {
+      "name": "Suriname",
+      "iso": "SR",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "United States",
+      "iso": "US",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 2.99,
+        "2TB": 9.99,
+        "6TB": 29.99,
+        "12TB": 59.99
+      }
+    },
+    {
+      "name": "Albania",
+      "iso": "AL",
+      "currency": "USD",
+      "prices": {
+        "50GB": 1.19,
+        "200GB": 3.59,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Armenia",
+      "iso": "AM",
+      "currency": "USD",
+      "prices": {
+        "50GB": 1.19,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Azerbaijan",
+      "iso": "AZ",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Bahrain",
+      "iso": "BH",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 2.99,
+        "2TB": 10.99,
+        "6TB": 32.99,
+        "12TB": 64.99
+      }
+    },
+    {
+      "name": "Belarus",
+      "iso": "BY",
+      "currency": "USD",
+      "prices": {
+        "50GB": 1.19,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Benin",
+      "iso": "BJ",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Bulgaria",
+      "iso": "BG",
+      "currency": "BGN",
+      "prices": {
+        "50GB": 1.99,
+        "200GB": 5.99,
+        "2TB": 20.99,
+        "6TB": 64.99,
+        "12TB": 129.99
+      }
+    },
+    {
+      "name": "Cameroon",
+      "iso": "CM",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Croatia",
+      "iso": "HR",
+      "currency": "EUR",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 2.99,
+        "2TB": 9.99,
+        "6TB": 29.99,
+        "12TB": 59.99
+      }
+    },
+    {
+      "name": "Czechia",
+      "iso": "CZ",
+      "currency": "CZK",
+      "prices": {
+        "50GB": 25,
+        "200GB": 79,
+        "2TB": 249,
+        "6TB": 749,
+        "12TB": 1490
+      }
+    },
+    {
+      "name": "Denmark",
+      "iso": "DK",
+      "currency": "DKK",
+      "prices": {
+        "50GB": 9,
+        "200GB": 25,
+        "2TB": 89,
+        "6TB": 269,
+        "12TB": 549
+      }
+    },
+    {
+      "name": "Egypt",
+      "iso": "EG",
+      "currency": "EGP",
+      "prices": {
+        "50GB": 49.99,
+        "200GB": 179.99,
+        "2TB": 599.99,
+        "6TB": 1799.99,
+        "12TB": 3599.99
+      }
+    },
+    {
+      "name": "Eurozone",
+      "iso": "EU",
+      "currency": "EUR",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 2.99,
+        "2TB": 9.99,
+        "6TB": 29.99,
+        "12TB": 59.99
+      }
+    },
+    {
+      "name": "Georgia",
+      "iso": "GE",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Ghana",
+      "iso": "GH",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Hungary",
+      "iso": "HU",
+      "currency": "HUF",
+      "prices": {
+        "50GB": 399,
+        "200GB": 1290,
+        "2TB": 4490,
+        "6TB": 12990,
+        "12TB": 26990
+      }
+    },
+    {
+      "name": "Iceland",
+      "iso": "IS",
+      "currency": "USD",
+      "prices": {
+        "50GB": 1.19,
+        "200GB": 3.69,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Israel",
+      "iso": "IL",
+      "currency": "ILS",
+      "prices": {
+        "50GB": 3.9,
+        "200GB": 11.9,
+        "2TB": 39.9,
+        "6TB": 119.9,
+        "12TB": 239.9
+      }
+    },
+    {
+      "name": "Ivory Coast",
+      "iso": "CI",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Moldova",
+      "iso": "MD",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Nigeria",
+      "iso": "NG",
+      "currency": "NGN",
+      "prices": {
+        "50GB": 1300,
+        "200GB": 4500,
+        "2TB": 14900,
+        "6TB": 39900,
+        "12TB": 66900
+      }
+    },
+    {
+      "name": "Norway",
+      "iso": "NO",
+      "currency": "NOK",
+      "prices": {
+        "50GB": 12,
+        "200GB": 39,
+        "2TB": 129,
+        "6TB": 399,
+        "12TB": 799
+      }
+    },
+    {
+      "name": "Pakistan",
+      "iso": "PK",
+      "currency": "PKR",
+      "prices": {
+        "50GB": 200,
+        "200GB": 800,
+        "2TB": 2500,
+        "6TB": 8900,
+        "12TB": 17900
+      }
+    },
+    {
+      "name": "Poland",
+      "iso": "PL",
+      "currency": "PLN",
+      "prices": {
+        "50GB": 4.99,
+        "200GB": 14.99,
+        "2TB": 49.99,
+        "6TB": 149.99,
+        "12TB": 299.99
+      }
+    },
+    {
+      "name": "Romania",
+      "iso": "RO",
+      "currency": "RON",
+      "prices": {
+        "50GB": 4.99,
+        "200GB": 14.99,
+        "2TB": 49.99,
+        "6TB": 149.99,
+        "12TB": 299.99
+      }
+    },
+    {
+      "name": "Russia",
+      "iso": "RU",
+      "currency": "RUB",
+      "prices": {
+        "50GB": 59,
+        "200GB": 149,
+        "2TB": 599,
+        "6TB": 3490,
+        "12TB": 6990
+      }
+    },
+    {
+      "name": "Saudi Arabia",
+      "iso": "SA",
+      "currency": "SAR",
+      "prices": {
+        "50GB": 3.99,
+        "200GB": 12.99,
+        "2TB": 44.99,
+        "6TB": 129.99,
+        "12TB": 269.99
+      }
+    },
+    {
+      "name": "Senegal",
+      "iso": "SN",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "South Africa",
+      "iso": "ZA",
+      "currency": "ZAR",
+      "prices": {
+        "50GB": 14.99,
+        "200GB": 59.99,
+        "2TB": 199.99,
+        "6TB": 599.99,
+        "12TB": 1199.99
+      }
+    },
+    {
+      "name": "Sweden",
+      "iso": "SE",
+      "currency": "SEK",
+      "prices": {
+        "50GB": 12,
+        "200GB": 39,
+        "2TB": 129,
+        "6TB": 399,
+        "12TB": 799
+      }
+    },
+    {
+      "name": "Switzerland",
+      "iso": "CH",
+      "currency": "CHF",
+      "prices": {
+        "50GB": 1,
+        "200GB": 3,
+        "2TB": 10,
+        "6TB": 30,
+        "12TB": 60
+      }
+    },
+    {
+      "name": "Tanzania",
+      "iso": "TZ",
+      "currency": "TZS",
+      "prices": {
+        "50GB": 2500,
+        "200GB": 8900,
+        "2TB": 29900,
+        "6TB": 89900,
+        "12TB": 179900
+      }
+    },
+    {
+      "name": "Türkiye",
+      "iso": "TR",
+      "currency": "TRY",
+      "prices": {
+        "50GB": 49.99,
+        "200GB": 169.99,
+        "2TB": 549.99,
+        "6TB": 1699.99,
+        "12TB": 3399.99
+      }
+    },
+    {
+      "name": "Uganda",
+      "iso": "UG",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "United Arab Emirates",
+      "iso": "AE",
+      "currency": "AED",
+      "prices": {
+        "50GB": 3.99,
+        "200GB": 11.99,
+        "2TB": 39.99,
+        "6TB": 119.99,
+        "12TB": 239.99
+      }
+    },
+    {
+      "name": "United Kingdom",
+      "iso": "GB",
+      "currency": "GBP",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 2.99,
+        "2TB": 8.99,
+        "6TB": 26.99,
+        "12TB": 54.99
+      }
+    },
+    {
+      "name": "Zambia",
+      "iso": "ZM",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Zimbabwe",
+      "iso": "ZW",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "Australia",
+      "iso": "AU",
+      "currency": "AUD",
+      "prices": {
+        "50GB": 1.49,
+        "200GB": 4.49,
+        "2TB": 14.99,
+        "6TB": 44.99,
+        "12TB": 89.99
+      }
+    },
+    {
+      "name": "Cambodia",
+      "iso": "KH",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 2.99,
+        "2TB": 10.99,
+        "6TB": 32.99,
+        "12TB": 64.99
+      }
+    },
+    {
+      "name": "China mainland",
+      "iso": "CN",
+      "currency": "CNY",
+      "prices": {
+        "50GB": 6,
+        "200GB": 21,
+        "2TB": 68,
+        "6TB": 198,
+        "12TB": 398
+      }
+    },
+    {
+      "name": "Hong Kong",
+      "iso": "HK",
+      "currency": "HKD",
+      "prices": {
+        "50GB": 8,
+        "200GB": 23,
+        "2TB": 78,
+        "6TB": 238,
+        "12TB": 468
+      }
+    },
+    {
+      "name": "India",
+      "iso": "IN",
+      "currency": "INR",
+      "prices": {
+        "50GB": 75,
+        "200GB": 219,
+        "2TB": 749,
+        "6TB": 2999,
+        "12TB": 5900
+      }
+    },
+    {
+      "name": "Indonesia",
+      "iso": "ID",
+      "currency": "IDR",
+      "prices": {
+        "50GB": 15000,
+        "200GB": 59000,
+        "2TB": 199000,
+        "6TB": 599000,
+        "12TB": 1199000
+      }
+    },
+    {
+      "name": "Japan",
+      "iso": "JP",
+      "currency": "JPY",
+      "prices": {
+        "50GB": 180,
+        "200GB": 540,
+        "2TB": 1800,
+        "6TB": 5500,
+        "12TB": 11000
+      }
+    },
+    {
+      "name": "Kazakhstan",
+      "iso": "KZ",
+      "currency": "KZT",
+      "prices": {
+        "50GB": 499,
+        "200GB": 1490,
+        "2TB": 4990,
+        "6TB": 14990,
+        "12TB": 29990
+      }
+    },
+    {
+      "name": "Malaysia",
+      "iso": "MY",
+      "currency": "MYR",
+      "prices": {
+        "50GB": 3.9,
+        "200GB": 11.9,
+        "2TB": 44.9,
+        "6TB": 129.9,
+        "12TB": 269.9
+      }
+    },
+    {
+      "name": "Nepal",
+      "iso": "NP",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 3.49,
+        "2TB": 11.99,
+        "6TB": 34.99,
+        "12TB": 69.99
+      }
+    },
+    {
+      "name": "New Zealand",
+      "iso": "NZ",
+      "currency": "NZD",
+      "prices": {
+        "50GB": 1.99,
+        "200GB": 5.99,
+        "2TB": 19.99,
+        "6TB": 59.99,
+        "12TB": 119.99
+      }
+    },
+    {
+      "name": "Philippines",
+      "iso": "PH",
+      "currency": "PHP",
+      "prices": {
+        "50GB": 59,
+        "200GB": 199,
+        "2TB": 699,
+        "6TB": 1990,
+        "12TB": 3990
+      }
+    },
+    {
+      "name": "Republic of Korea",
+      "iso": "KR",
+      "currency": "KRW",
+      "prices": {
+        "50GB": 1100,
+        "200GB": 4400,
+        "2TB": 14000,
+        "6TB": 44000,
+        "12TB": 88000
+      }
+    },
+    {
+      "name": "Singapore",
+      "iso": "SG",
+      "currency": "SGD",
+      "prices": {
+        "50GB": 1.48,
+        "200GB": 3.98,
+        "2TB": 13.98,
+        "6TB": 42.98,
+        "12TB": 84.98
+      }
+    },
+    {
+      "name": "Taiwan",
+      "iso": "TW",
+      "currency": "TWD",
+      "prices": {
+        "50GB": 30,
+        "200GB": 90,
+        "2TB": 300,
+        "6TB": 900,
+        "12TB": 1790
+      }
+    },
+    {
+      "name": "Tajikistan",
+      "iso": "TJ",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 2.99,
+        "2TB": 10.99,
+        "6TB": 32.99,
+        "12TB": 64.99
+      }
+    },
+    {
+      "name": "Thailand",
+      "iso": "TH",
+      "currency": "THB",
+      "prices": {
+        "50GB": 35,
+        "200GB": 99,
+        "2TB": 399,
+        "6TB": 1190,
+        "12TB": 2390
+      }
+    },
+    {
+      "name": "Uzbekistan",
+      "iso": "UZ",
+      "currency": "USD",
+      "prices": {
+        "50GB": 0.99,
+        "200GB": 2.99,
+        "2TB": 10.99,
+        "6TB": 32.99,
+        "12TB": 64.99
+      }
+    },
+    {
+      "name": "Vietnam",
+      "iso": "VN",
+      "currency": "VND",
+      "prices": {
+        "50GB": 25000,
+        "200GB": 89000,
+        "2TB": 299000,
+        "6TB": 899000,
+        "12TB": 1799000
+      }
+    }
+  ]
+}
